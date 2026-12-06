@@ -1,14 +1,5 @@
-export type CoverBindingTone = 'worn-olive-leather' | 'aged-leather' | 'forest-green';
+export type CoverBindingTone = 'forest-green' | 'aged-leather' | 'slate-green';
 export type FoilTone = 'antique-gold' | 'muted-brass' | 'warm-ochre';
-
-export type CharacterIllustrationKey = 'piper' | 'johannes' | 'finn' | 'theo';
-export type TimelineIllustrationKey =
-  | 'seed'
-  | 'script'
-  | 'visual'
-  | 'storyboard'
-  | 'animation'
-  | 'post';
 
 export interface CharacterItem {
   id: string;
@@ -18,7 +9,6 @@ export interface CharacterItem {
   role: string;
   paragraphs: string[];
   portraitImage: string;
-  defaultIllustrationKey?: CharacterIllustrationKey;
 }
 
 export interface TimelineEntry {
@@ -26,8 +16,7 @@ export interface TimelineEntry {
   recordLabel: string;
   subtitle: string;
   description: string;
-  image: string;
-  defaultIllustrationKey?: TimelineIllustrationKey;
+  thumbnailImage?: string;
 }
 
 export interface StillCutItem {
@@ -74,7 +63,6 @@ export interface CodexBookData {
   innerTitle: {
     halfTitleNote: string;
     editionLine: string;
-    epigraphQuote: string;
     tocTitle: string;
     tocSubtitle: string;
     chapters: TocChapterMeta[];
@@ -121,8 +109,10 @@ export interface CodexBookData {
     romanNumeral: string;
     title: string;
     subtitle: string;
-    creditsHeading: string;
-    credits: CreditEntry[];
+    voiceCastHeading: string;
+    voiceCast: CreditEntry[];
+    productionHeading: string;
+    productionCrew: CreditEntry[];
     closingLine: string;
   };
 }

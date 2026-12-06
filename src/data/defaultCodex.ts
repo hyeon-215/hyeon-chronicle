@@ -1,7 +1,7 @@
 import { CodexBookData } from '../types/codex';
 
 export const DEFAULT_CODEX_DATA: CodexBookData = {
-  version: 4,
+  version: 3,
   updatedAt: new Date().toISOString(),
   meta: {
     headerBrand: '하멜른 너머의 연대기',
@@ -10,9 +10,9 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
     year: '2026',
     studioImprint: '하멜른 너머의 연대기 아카이브',
     externalVideoUrl: '',
-    externalVideoButtonLabel: '본편 애니메이션 감상하기',
-    externalVideoNote: '편집 모드에서 본편 애니메이션 영상 주소를 연결하면 즉시 재생하거나 새 창에서 감상할 수 있습니다.',
-    coverTone: 'worn-olive-leather',
+    externalVideoButtonLabel: '본편 영상 감상하기',
+    externalVideoNote: '본편 애니메이션 영상 링크를 편집 모드에서 연결할 수 있습니다.',
+    coverTone: 'forest-green',
     foilTone: 'antique-gold',
   },
   cover: {
@@ -21,9 +21,8 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
     bottomMark: 'ANNO MMXXVI',
   },
   innerTitle: {
-    halfTitleNote: 'ANIMATION MONOGRAPH · FIRST EDITION',
+    halfTitleNote: 'ANIMATION MONOGRAPH',
     editionLine: '오래된 동화 《피리 부는 사나이》의 마지막 장면에서 이어지는 기록',
-    epigraphQuote: '그날 밤 아이들은 사라졌으나, 각자의 길 위에서 이야기는 비로소 시작되었다.',
     tocTitle: '목차',
     tocSubtitle: 'TABULA RERUM',
     chapters: [
@@ -67,7 +66,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         chapterId: 'VII',
         romanNumeral: 'VII',
         title: '책을 만든 사람들',
-        shortDesc: '판권지 및 본편 감상',
+        shortDesc: '성우 및 제작진',
       },
     ],
   },
@@ -125,7 +124,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '그는 아이들에게 길을 보여주지만, 그 길의 끝에 무엇이 기다리고 있는지는 알려주지 않습니다. 오랜 여정의 끝에서 테오에게 피리를 건네며 다시 한번 선택의 순간을 남깁니다.',
         ],
         portraitImage: '',
-        defaultIllustrationKey: 'piper',
       },
       {
         id: 'char-johannes',
@@ -138,7 +136,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '낯선 곳에서 구두 수선공의 도움을 받은 뒤, 자신이 받았던 친절을 다른 이들에게 돌려주며 살아갑니다. 남들이 정해 놓은 길보다 자신이 살아갈 수 있는 자리를 찾은 인물입니다.',
         ],
         portraitImage: '',
-        defaultIllustrationKey: 'johannes',
       },
       {
         id: 'char-finn',
@@ -151,7 +148,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '결국 사나이를 떠나 자신만의 낙원을 만들기로 결심합니다. 오랜 경쟁 끝에 높은 자리에 오르지만, 모든 것을 손에 넣은 뒤에도 그의 시선은 어딘가를 향하고 있습니다.',
         ],
         portraitImage: '',
-        defaultIllustrationKey: 'finn',
       },
       {
         id: 'char-theo',
@@ -164,7 +160,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '여정의 마지막에 사나이는 테오에게 피리를 건넵니다. 이제 피리를 이어받은 테오 앞에 새로운 길이 놓입니다. 그가 어떤 선택을 할지는 아직 정해져 있지 않습니다.',
         ],
         portraitImage: '',
-        defaultIllustrationKey: 'theo',
       },
     ],
   },
@@ -179,8 +174,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '기획과 모티브 발굴',
         description:
           '오래된 동화 《피리 부는 사나이》에서 출발했습니다. 아이들이 사라진 뒤의 이야기는 어떻게 이어질 수 있을까? 사나이를 따라 떠난 아이들이 모두 같은 곳에 도착하지는 않았을 것이라는 생각에서 이 작품의 구상이 시작되었습니다.',
-        image: '',
-        defaultIllustrationKey: 'seed',
       },
       {
         id: 'tl-2',
@@ -188,8 +181,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '시나리오 집필',
         description:
           '요하네스, 핀, 테오. 세 아이가 사나이와 함께한 여정에서 각기 다른 선택을 내리도록 이야기를 구성했습니다. 서로 다른 삶을 살아가는 세 인물을 통해 작품의 중심 주제를 구체화했습니다.',
-        image: '',
-        defaultIllustrationKey: 'script',
       },
       {
         id: 'tl-3',
@@ -197,8 +188,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '미술 설정과 비주얼 개발',
         description:
           '인물과 배경, 색채와 화면의 분위기를 구상하고 작품만의 시각적 표현을 정립하는 단계입니다. 오래된 동화책을 펼친 듯한 질감과 실루엣을 활용해 이야기의 분위기를 만들어 갑니다.',
-        image: '',
-        defaultIllustrationKey: 'visual',
       },
       {
         id: 'tl-4',
@@ -206,8 +195,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '콘티 및 애니메틱 제작',
         description:
           '시나리오를 실제 화면으로 옮기기 위해 장면의 구도와 인물의 움직임, 카메라의 시선을 설계합니다. 장면 사이의 연결과 이야기의 흐름을 미리 확인하며 영상의 전체적인 호흡을 다듬습니다.',
-        image: '',
-        defaultIllustrationKey: 'storyboard',
       },
       {
         id: 'tl-5',
@@ -215,8 +202,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '애니메이션 제작',
         description:
           '콘티를 바탕으로 인물과 배경에 움직임을 더합니다. 아이들의 긴 행렬과 요하네스의 이탈, 핀의 상승과 마지막 선택까지 각 장면에 필요한 움직임을 구현합니다.',
-        image: '',
-        defaultIllustrationKey: 'animation',
       },
       {
         id: 'tl-6',
@@ -224,8 +209,6 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '편집 및 후반 작업',
         description:
           '장면을 하나의 영상으로 이어 붙이고, 음악과 효과음, 대사를 더해 이야기의 흐름을 완성합니다. 피리 소리와 발걸음, 책장을 넘기는 소리 등 작품의 분위기를 만드는 요소들을 정리해 마지막 장면까지 이어지도록 합니다.',
-        image: '',
-        defaultIllustrationKey: 'post',
       },
     ],
   },
@@ -280,13 +263,19 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
   colophonSection: {
     romanNumeral: 'VII',
     title: '책을 만든 사람들',
-    subtitle: 'COLOPHON · 판권지',
-    creditsHeading: '참여한 이들',
-    credits: [
-      { id: 'credit-1', role: '기획 · 연출', name: '이름 입력' },
-      { id: 'credit-2', role: '시나리오 · 미술', name: '이름 입력' },
-      { id: 'credit-3', role: '애니메이션 · 편집', name: '이름 입력' },
-      { id: 'credit-4', role: '목소리 · 음향', name: '이름 입력' },
+    subtitle: 'COLOPHON · 제작진 및 성우',
+    voiceCastHeading: '등장인물과 목소리',
+    voiceCast: [
+      { id: 'voice-1', role: '피리 부는 사나이', name: '성우 이름 입력' },
+      { id: 'voice-2', role: '요하네스', name: '성우 이름 입력' },
+      { id: 'voice-3', role: '핀', name: '성우 이름 입력' },
+      { id: 'voice-4', role: '테오', name: '성우 이름 입력' },
+    ],
+    productionHeading: '제작',
+    productionCrew: [
+      { id: 'crew-1', role: '제작', name: '제작자 이름 입력' },
+      { id: 'crew-2', role: '연출', name: '연출자 이름 입력' },
+      { id: 'crew-3', role: '그 밖의 제작진', name: '참여자 이름 입력' },
     ],
     closingLine: '이 책에 담긴 이야기가 오래도록 기억되기를 바랍니다.',
   },

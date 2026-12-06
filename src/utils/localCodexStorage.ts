@@ -1,5 +1,5 @@
 import { DEFAULT_CODEX_DATA } from '../data/defaultCodex';
-import { CodexBookData, CoverBindingTone, TimelineEntry } from '../types/codex';
+import { CodexBookData } from '../types/codex';
 
 const DB_NAME = 'antique_codex_local_db';
 const DB_VERSION = 1;
@@ -18,13 +18,6 @@ const OLD_STARCLOCK_ASSETS = [
 function isLegacySampleImage(url?: string): boolean {
   if (!url) return true;
   return OLD_STARCLOCK_ASSETS.some((prefix) => url.includes(prefix));
-}
-
-function normalizeCoverTone(tone?: string): CoverBindingTone {
-  if (tone === 'aged-leather' || tone === 'forest-green' || tone === 'worn-olive-leather') {
-    return tone;
-  }
-  return 'worn-olive-leather';
 }
 
 function openCodexDB(): Promise<IDBDatabase> {
@@ -84,54 +77,29 @@ export async function loadCodexFromLocal(): Promise<CodexBookData> {
 }
 
 /**
- * Upgrade v1/v2/v3 -> v4 (19th-Century Worn Leather Edition):
- * Preserves user-uploaded images, custom text edits, and video URL
- * while migrating cover tone, timeline image fields, and 4-person colophon credits.
+ * When upgrading from v1/v2 to v3 (the 7-chapter literary edition),
+ * preserve any user-uploaded images (data URLs or custom paths) and external video URL
+ * while adopting the new 7-chapter manuscript structure cleanly.
  */
 function migrateFromPreviousVersion(
   oldData: Partial<CodexBookData> & Record<string, unknown>
 ): CodexBookData {
   const next = structuredClone(DEFAULT_CODEX_DATA);
 
-  // Preserve custom external video URL if user set one
+  // Preserve custom external video URL if user set one (other than generic placeholder)
   const oldVideo = oldData.meta?.externalVideoUrl;
   if (oldVideo && oldVideo !== 'https://vimeo.com/') {
     next.meta.externalVideoUrl = oldVideo;
   }
-  if (oldData.meta?.externalVideoButtonLabel) {
-    next.meta.externalVideoButtonLabel = oldData.meta.externalVideoButtonLabel;
-  }
-  if (oldData.meta?.title) {
-    next.meta.title = oldData.meta.title;
-    next.meta.headerBrand = oldData.meta.headerBrand || oldData.meta.title;
-  }
-  if (oldData.meta?.coverSubtitle) {
-    next.meta.coverSubtitle = oldData.meta.coverSubtitle;
-  }
-  if (oldData.meta?.year) {
-    next.meta.year = oldData.meta.year;
-  }
-  if (oldData.meta?.studioImprint) {
-    next.meta.studioImprint = oldData.meta.studioImprint;
-  }
 
-  // Upgrade default v3 'forest-green' / 'slate-green' to new signature 'worn-olive-leather' unless aged-leather was chosen
-  if (oldData.meta?.coverTone === 'aged-leather') {
-    next.meta.coverTone = 'aged-leather';
-  }
-
-  // Preserve custom cover thumbnail if uploaded
+  // Preserve custom cover thumbnail if user uploaded one
   const oldCoverImg = oldData.cover?.thumbnailImage;
   if (oldCoverImg && !isLegacySampleImage(oldCoverImg)) {
     next.cover.thumbnailImage = oldCoverImg;
   }
 
-  // Preserve custom character portraits
-  const oldChars = (
-    oldData.charactersSection as
-      | { items?: Array<{ name?: string; portraitImage?: string }> }
-      | undefined
-  )?.items;
+  // Preserve any custom character portraits uploaded by user in v1/v2
+  const oldChars = (oldData.charactersSection as { items?: Array<{ name?: string; portraitImage?: string }> } | undefined)?.items;
   if (Array.isArray(oldChars)) {
     next.charactersSection.items = next.charactersSection.items.map((char) => {
       const matched = oldChars.find(
@@ -144,40 +112,8 @@ function migrateFromPreviousVersion(
     });
   }
 
-  // Preserve timeline text & images (migrating legacy thumbnailImage -> image)
-  const oldEntries = (
-    oldData.timelineSection as
-      | {
-          entries?: Array<{
-            id?: string;
-            recordLabel?: string;
-            subtitle?: string;
-            description?: string;
-            image?: string;
-            thumbnailImage?: string;
-          }>;
-        }
-      | undefined
-  )?.entries;
-  if (Array.isArray(oldEntries) && oldEntries.length > 0) {
-    next.timelineSection.entries = next.timelineSection.entries.map((defEntry, idx) => {
-      const prev = oldEntries[idx];
-      if (!prev) return defEntry;
-      const candidateImg = prev.image || prev.thumbnailImage || '';
-      return {
-        ...defEntry,
-        recordLabel: prev.recordLabel || defEntry.recordLabel,
-        subtitle: prev.subtitle || defEntry.subtitle,
-        description: prev.description || defEntry.description,
-        image: candidateImg && !isLegacySampleImage(candidateImg) ? candidateImg : '',
-      };
-    });
-  }
-
-  // Preserve custom still-cut images
-  const oldStills = (
-    oldData.stillCutsSection as { items?: Array<{ image?: string }> } | undefined
-  )?.items;
+  // Preserve any custom still-cut images uploaded by user in v1/v2
+  const oldStills = (oldData.stillCutsSection as { items?: Array<{ image?: string }> } | undefined)?.items;
   if (Array.isArray(oldStills)) {
     next.stillCutsSection.items = next.stillCutsSection.items.map((still, idx) => {
       const candidate = oldStills[idx]?.image;
@@ -186,22 +122,6 @@ function migrateFromPreviousVersion(
       }
       return still;
     });
-  }
-
-  // Preserve colophon closing line if edited, and migrate up to 4 custom credits if provided
-  const oldColophon = oldData.colophonSection as
-    | {
-        closingLine?: string;
-        credits?: Array<{ id: string; role: string; name: string }>;
-        productionCrew?: Array<{ role: string; name: string }>;
-        voiceCast?: Array<{ role: string; name: string }>;
-      }
-    | undefined;
-  if (oldColophon?.closingLine) {
-    next.colophonSection.closingLine = oldColophon.closingLine;
-  }
-  if (Array.isArray(oldColophon?.credits) && oldColophon.credits.length === 4) {
-    next.colophonSection.credits = oldColophon.credits;
   }
 
   return next;
@@ -327,42 +247,16 @@ export async function importCodexFromJsonFile(file: File): Promise<CodexBookData
   if (!parsed || typeof parsed !== 'object' || !parsed.meta || !parsed.cover) {
     throw new Error('올바른 고서 도록 JSON 파일 형식이 아닙니다.');
   }
-  const merged = (parsed.version ?? 1) < DEFAULT_CODEX_DATA.version
-    ? migrateFromPreviousVersion(parsed as Partial<CodexBookData> & Record<string, unknown>)
-    : mergeWithDefault(parsed);
+  const merged = mergeWithDefault(parsed);
   await saveCodexToLocal(merged);
   return merged;
 }
 
 function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
-  const mergedTimeline: TimelineEntry[] = (
-    partial.timelineSection?.entries ?? DEFAULT_CODEX_DATA.timelineSection.entries
-  ).map((entry, idx) => {
-    const legacyThumb = (entry as unknown as { thumbnailImage?: string }).thumbnailImage;
-    const def = DEFAULT_CODEX_DATA.timelineSection.entries[idx];
-    return {
-      ...def,
-      ...entry,
-      image: entry.image ?? legacyThumb ?? '',
-      defaultIllustrationKey: entry.defaultIllustrationKey ?? def?.defaultIllustrationKey,
-    };
-  });
-
-  const rawCredits = partial.colophonSection?.credits;
-  const fixedCredits = Array.from({ length: 4 }, (_, i) => {
-    const def = DEFAULT_CODEX_DATA.colophonSection.credits[i];
-    const item = rawCredits?.[i];
-    return item ? { ...def, ...item } : def;
-  });
-
   return {
     ...DEFAULT_CODEX_DATA,
     ...partial,
-    meta: {
-      ...DEFAULT_CODEX_DATA.meta,
-      ...(partial.meta ?? {}),
-      coverTone: normalizeCoverTone(partial.meta?.coverTone),
-    },
+    meta: { ...DEFAULT_CODEX_DATA.meta, ...(partial.meta ?? {}) },
     cover: { ...DEFAULT_CODEX_DATA.cover, ...(partial.cover ?? {}) },
     innerTitle: {
       ...DEFAULT_CODEX_DATA.innerTitle,
@@ -389,20 +283,12 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
     charactersSection: {
       ...DEFAULT_CODEX_DATA.charactersSection,
       ...(partial.charactersSection ?? {}),
-      items: (partial.charactersSection?.items ?? DEFAULT_CODEX_DATA.charactersSection.items).map(
-        (char, idx) => ({
-          ...DEFAULT_CODEX_DATA.charactersSection.items[idx],
-          ...char,
-          defaultIllustrationKey:
-            char.defaultIllustrationKey ??
-            DEFAULT_CODEX_DATA.charactersSection.items[idx]?.defaultIllustrationKey,
-        })
-      ),
+      items: partial.charactersSection?.items ?? DEFAULT_CODEX_DATA.charactersSection.items,
     },
     timelineSection: {
       ...DEFAULT_CODEX_DATA.timelineSection,
       ...(partial.timelineSection ?? {}),
-      entries: mergedTimeline,
+      entries: partial.timelineSection?.entries ?? DEFAULT_CODEX_DATA.timelineSection.entries,
     },
     stillCutsSection: {
       ...DEFAULT_CODEX_DATA.stillCutsSection,
@@ -412,7 +298,11 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
     colophonSection: {
       ...DEFAULT_CODEX_DATA.colophonSection,
       ...(partial.colophonSection ?? {}),
-      credits: fixedCredits,
+      voiceCast:
+        partial.colophonSection?.voiceCast ?? DEFAULT_CODEX_DATA.colophonSection.voiceCast,
+      productionCrew:
+        partial.colophonSection?.productionCrew ??
+        DEFAULT_CODEX_DATA.colophonSection.productionCrew,
     },
   };
 }
