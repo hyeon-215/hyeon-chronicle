@@ -107,6 +107,12 @@ export default function App() {
     [spreads.length]
   );
 
+  const handleOpenEditorForVideo = useCallback(() => {
+    setIsEditorOpen(true);
+    const colophonTarget = getChapterStartSpread(spreads, 'VII');
+    handleChangeSpread(colophonTarget.spreadIndex);
+  }, [handleChangeSpread, spreads]);
+
   const currentChapterId = spreads[activeSpread]?.chapterId ?? 'COVER';
 
   const headerChapterLinks = useMemo(
@@ -115,7 +121,7 @@ export default function App() {
       { label: 'I. 책머리에', chapterId: 'I' as const },
       { label: 'II. 시놉시스', chapterId: 'II' as const },
       { label: 'IV. 인물들', chapterId: 'IV' as const },
-      { label: 'VI. 장면들', chapterId: 'VI' as const },
+      { label: 'VII. 판권 · 영상', chapterId: 'VII' as const },
     ],
     []
   );
@@ -123,12 +129,13 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col study-desk-surface text-[#ede4cf]">
       {/* Restrained 3-Zone Top Bar */}
-      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 border-b border-[#c9ac72]/20 bg-[#15120f]/95 backdrop-blur-sm flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 border-b border-[#c4a66a]/20 bg-[#14120f]/95 backdrop-blur-sm flex items-center justify-between gap-8">
         {/* Zone 1: Single text element book title */}
         <button
           type="button"
           onClick={() => handleChangeSpread(0)}
-          className="text-base sm:text-lg font-semibold tracking-wide text-[#dec89b] hover:text-[#ede4cf] transition-colors whitespace-nowrap shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9ac72]"
+          className="text-base sm:text-lg font-semibold tracking-wide text-[#dec89b] hover:text-[#ede4cf] transition-colors whitespace-nowrap shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c4a66a]"
+          style={{ fontFamily: 'var(--font-heading)' }}
         >
           {codexData.meta.headerBrand}
         </button>
@@ -136,7 +143,7 @@ export default function App() {
         {/* Zone 2: Concise single-line chapter shortcuts */}
         <nav
           aria-label="주요 장 바로가기"
-          className="hidden md:flex items-center gap-6 text-sm text-[#c2b6a1]"
+          className="hidden md:flex items-center gap-6 text-sm text-[#c2b59f]"
         >
           {headerChapterLinks.map((link) => {
             const target = getChapterStartSpread(spreads, link.chapterId);
@@ -146,10 +153,10 @@ export default function App() {
                 key={link.chapterId}
                 type="button"
                 onClick={() => handleChangeSpread(target.spreadIndex)}
-                className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9ac72] ${
+                className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c4a66a] ${
                   isCurrent
-                    ? 'text-[#e8dcc2] border-[#c9ac72]'
-                    : 'border-transparent hover:text-[#ede4cf] hover:border-[#c9ac72]/40'
+                    ? 'text-[#e8dcc2] border-[#c4a66a]'
+                    : 'border-transparent hover:text-[#ede4cf] hover:border-[#c4a66a]/40'
                 }`}
               >
                 {link.label}
@@ -163,10 +170,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsEditorOpen((open) => !open)}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xs border transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9ac72] ${
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xs border transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c4a66a] ${
               isEditorOpen
-                ? 'bg-[#d7c294] text-[#15120f] border-[#d7c294] hover:bg-[#e3d2ab]'
-                : 'bg-[#213729] text-[#ede4cf] border-[#c9ac72]/35 hover:bg-[#2a4534]'
+                ? 'bg-[#d7c294] text-[#14120f] border-[#d7c294] hover:bg-[#e3d2ab]'
+                : 'bg-[#2e2a1e] text-[#ede4cf] border-[#c4a66a]/35 hover:bg-[#3a3526]'
             }`}
           >
             {isEditorOpen ? (
@@ -188,7 +195,7 @@ export default function App() {
       <main className="flex-1 flex flex-col lg:flex-row min-h-0">
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           {!isLoaded ? (
-            <div className="flex-1 flex items-center justify-center py-20 text-sm text-[#b8ac98]">
+            <div className="flex-1 flex items-center justify-center py-20 text-sm text-[#b8ab95]">
               책을 펼치는 중입니다...
             </div>
           ) : (
@@ -197,6 +204,7 @@ export default function App() {
               spreads={spreads}
               activeSpread={activeSpread}
               onChangeSpread={handleChangeSpread}
+              onOpenEditorForVideo={handleOpenEditorForVideo}
               isEditorOpen={isEditorOpen}
             />
           )}

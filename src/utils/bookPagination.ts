@@ -71,7 +71,7 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
     } as BookSpreadDescriptor);
   };
 
-  pushSpread({ type: 'toc', chapterId: 'TOC', label: '목차' });
+  pushSpread({ type: 'toc', chapterId: 'TOC', label: '속표지 · 목차' });
   pushSpread({ type: 'preface', chapterId: 'I', label: `I. ${data.preface.title}` });
   pushSpread({ type: 'synopsis', chapterId: 'II', label: `II. ${data.synopsisSection.title}` });
   pushSpread({ type: 'intent', chapterId: 'III', label: `III. ${data.intentSection.title}` });
@@ -87,11 +87,10 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
     });
   }
 
-  const timelinePerSpread = 6;
-  const totalTimelinePages = Math.max(
-    1,
-    Math.ceil(data.timelineSection.entries.length / timelinePerSpread)
-  );
+  // Timeline: Spread 0 has Chapter V intro on left + entries 0..1 on right.
+  // Subsequent spreads hold 4 entries each (2 left + 2 right).
+  const timelineCount = data.timelineSection.entries.length;
+  const totalTimelinePages = timelineCount <= 2 ? 1 : 1 + Math.ceil((timelineCount - 2) / 4);
   for (let t = 0; t < totalTimelinePages; t++) {
     pushSpread({
       type: 'timeline',
