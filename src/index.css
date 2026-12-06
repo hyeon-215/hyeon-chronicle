@@ -2,117 +2,152 @@
 
 @theme {
   --font-display: "EB Garamond", "Noto Serif KR", Georgia, serif;
-  --font-editorial: "EB Garamond", "Noto Serif KR", Georgia, serif;
-  --font-body: "Noto Serif KR", "EB Garamond", Georgia, serif;
+  --font-editorial: "Gowun Batang", "Noto Serif KR", Georgia, serif;
+  --font-body: "Noto Serif KR", "Gowun Batang", "EB Garamond", Georgia, serif;
 }
 
 @layer base {
   html,
   body {
-    background-color: #171512;
-    color: #241e18;
+    background-color: #15120f;
+    color: #241d16;
     font-family: var(--font-body);
+    word-break: keep-all;
+    overflow-wrap: break-word;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  span,
+  button {
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 
-/* Aged Wooden Study Desk Background */
+/* Aged Wooden Study Desk Surface */
 .study-desk-surface {
-  background-color: #181512;
+  background-color: #161310;
   background-image:
-    radial-gradient(ellipse at 50% 34%, rgba(56, 47, 37, 0.36) 0%, rgba(24, 21, 18, 0.94) 68%, #110f0d 100%),
+    radial-gradient(ellipse at 50% 35%, rgba(62, 50, 38, 0.34) 0%, rgba(22, 19, 16, 0.94) 68%, #0f0d0b 100%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 245, 225, 0.012) 0px,
-      rgba(255, 245, 225, 0.012) 1px,
+      rgba(248, 236, 210, 0.01) 0px,
+      rgba(248, 236, 210, 0.01) 1px,
       transparent 1px,
-      transparent 64px
+      transparent 72px
     );
 }
 
-/* Subtle Aged Paper Fiber Grain (SVG Data Texture, faint & non-intrusive) */
+/* Genuine 19th-Century Cotton/Hanji Paper Fiber & Foxing Grain */
 .paper-grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.22  0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0 0.16  0 0 0 0.085 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23fiber)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='specks'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.17  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23specks)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
 
-/* Aged Book Paper Variants — natural ivory & pale ochre/tan toning */
-.aged-paper-a {
-  background-color: #ebe1cc;
+/* 6 Distinct Aged Book Leaf Variations — Uneven Time-Worn Ivory & Pale Ochre */
+.aged-paper-1 {
+  background-color: #e9dec6;
   background-image:
-    radial-gradient(circle at 18% 14%, rgba(166, 134, 92, 0.11) 0%, transparent 42%),
-    radial-gradient(circle at 86% 84%, rgba(145, 114, 74, 0.13) 0%, transparent 46%),
-    radial-gradient(circle at 50% 48%, rgba(243, 236, 221, 0.65) 0%, rgba(226, 212, 184, 0.85) 78%, rgba(202, 184, 150, 0.96) 100%);
+    radial-gradient(circle at 14% 12%, rgba(154, 118, 72, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(138, 102, 58, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 72% 24%, rgba(162, 128, 82, 0.08) 0%, transparent 32%),
+    radial-gradient(circle at 50% 48%, rgba(242, 234, 214, 0.62) 0%, rgba(224, 208, 177, 0.86) 76%, rgba(196, 174, 136, 0.96) 100%);
 }
 
-.aged-paper-b {
-  background-color: #e8dec8;
+.aged-paper-2 {
+  background-color: #e5d9bf;
   background-image:
-    radial-gradient(circle at 80% 18%, rgba(154, 122, 82, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 22% 86%, rgba(162, 129, 86, 0.1) 0%, transparent 40%),
-    radial-gradient(circle at 48% 52%, rgba(240, 232, 215, 0.6) 0%, rgba(223, 208, 179, 0.86) 76%, rgba(198, 179, 145, 0.96) 100%);
+    radial-gradient(circle at 82% 16%, rgba(146, 110, 66, 0.15) 0%, transparent 42%),
+    radial-gradient(circle at 18% 86%, rgba(156, 120, 74, 0.13) 0%, transparent 44%),
+    radial-gradient(circle at 36% 62%, rgba(132, 98, 56, 0.07) 0%, transparent 34%),
+    radial-gradient(circle at 48% 50%, rgba(238, 229, 208, 0.6) 0%, rgba(220, 203, 171, 0.86) 74%, rgba(191, 169, 131, 0.96) 100%);
 }
 
-.aged-paper-c {
-  background-color: #ede4cf;
+.aged-paper-3 {
+  background-color: #ece1ca;
   background-image:
-    radial-gradient(circle at 72% 78%, rgba(158, 127, 87, 0.13) 0%, transparent 48%),
-    radial-gradient(circle at 14% 38%, rgba(168, 138, 97, 0.08) 0%, transparent 36%),
-    radial-gradient(circle at 52% 45%, rgba(245, 238, 224, 0.62) 0%, rgba(228, 215, 188, 0.86) 78%, rgba(204, 186, 152, 0.96) 100%);
+    radial-gradient(circle at 76% 78%, rgba(150, 116, 72, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 12% 40%, rgba(160, 126, 80, 0.1) 0%, transparent 36%),
+    radial-gradient(circle at 52% 44%, rgba(244, 237, 219, 0.64) 0%, rgba(227, 212, 182, 0.86) 78%, rgba(199, 178, 141, 0.96) 100%);
 }
 
-/* Spine / Gutter Shading for Verso (Left) & Recto (Right) */
+.aged-paper-4 {
+  background-color: #e7dcc3;
+  background-image:
+    radial-gradient(circle at 26% 20%, rgba(142, 108, 66, 0.13) 0%, transparent 38%),
+    radial-gradient(circle at 86% 68%, rgba(152, 118, 76, 0.15) 0%, transparent 44%),
+    radial-gradient(circle at 50% 52%, rgba(240, 231, 211, 0.58) 0%, rgba(222, 206, 175, 0.87) 75%, rgba(194, 172, 134, 0.96) 100%);
+}
+
+.aged-paper-5 {
+  background-color: #eae0c8;
+  background-image:
+    radial-gradient(circle at 64% 14%, rgba(148, 114, 70, 0.13) 0%, transparent 40%),
+    radial-gradient(circle at 24% 78%, rgba(158, 122, 78, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 46% 48%, rgba(243, 235, 216, 0.6) 0%, rgba(225, 210, 180, 0.86) 76%, rgba(197, 175, 138, 0.96) 100%);
+}
+
+.aged-paper-6 {
+  background-color: #e4d8be;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(146, 110, 68, 0.15) 0%, transparent 42%),
+    radial-gradient(circle at 74% 88%, rgba(136, 100, 58, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 52% 48%, rgba(237, 228, 207, 0.58) 0%, rgba(219, 202, 170, 0.87) 74%, rgba(189, 167, 129, 0.96) 100%);
+}
+
+/* Deep Spine / Gutter & Weathered Outer Edge Shading */
 .page-verso-shadow {
   box-shadow:
-    inset -26px 0 38px -18px rgba(58, 42, 25, 0.24),
-    inset 12px 0 28px -18px rgba(92, 68, 42, 0.16),
-    inset 0 0 42px rgba(110, 84, 52, 0.12);
+    inset -28px 0 42px -16px rgba(46, 32, 17, 0.28),
+    inset 14px 0 30px -16px rgba(96, 70, 40, 0.2),
+    inset 0 10px 26px -18px rgba(84, 60, 32, 0.18),
+    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.2);
 }
 
 .page-recto-shadow {
   box-shadow:
-    inset 26px 0 38px -18px rgba(58, 42, 25, 0.26),
-    inset -12px 0 28px -18px rgba(92, 68, 42, 0.16),
-    inset 0 0 42px rgba(110, 84, 52, 0.12);
+    inset 28px 0 42px -16px rgba(46, 32, 17, 0.3),
+    inset -14px 0 30px -16px rgba(96, 70, 40, 0.2),
+    inset 0 10px 26px -18px rgba(84, 60, 32, 0.18),
+    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.2);
 }
 
-/* Matte Cloth / Aged Leather Cover Grain (Non-glossy) */
-.matte-binding-texture {
+/* Worn 19th-Century Leather Texture with Corner Patina & Micro-Creases */
+.worn-leather-texture {
   background-image:
-    radial-gradient(ellipse at 25% 22%, rgba(255, 248, 230, 0.035) 0%, transparent 55%),
-    radial-gradient(ellipse at 78% 82%, rgba(0, 0, 0, 0.28) 0%, transparent 62%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(0, 0, 0, 0.02) 1px,
-      transparent 2px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.012) 0px,
-      rgba(0, 0, 0, 0.018) 1px,
-      transparent 2px
-    );
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='lth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0 0.04  0 0 0 0.24 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23lth)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 18%, rgba(168, 138, 92, 0.09) 0%, transparent 45%),
+    radial-gradient(ellipse at 92% 12%, rgba(154, 122, 74, 0.08) 0%, transparent 32%),
+    radial-gradient(ellipse at 90% 90%, rgba(154, 122, 74, 0.09) 0%, transparent 36%),
+    radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.42) 100%);
 }
 
-/* Stamped Aged Gold Leaf Lettering (Muted, Debossed, No Shiny Gradient) */
+/* Muted Debossed Gold Leaf Foil Stamping */
 .aged-gold-stamped {
-  color: #c8ab72;
+  color: #c7a96e;
   text-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.72),
-    0 -1px 0 rgba(255, 240, 200, 0.12);
+    0 1px 0 rgba(0, 0, 0, 0.8),
+    0 -1px 0 rgba(255, 240, 200, 0.11);
 }
 
-/* Quiet Book Drop Cap for Selected Openings */
+/* Classical Fairy-Tale Book Drop Cap */
 .book-drop-cap::first-letter {
   font-family: var(--font-display);
   float: left;
-  font-size: 2.85rem;
+  font-size: 2.65rem;
   line-height: 0.84;
-  padding-top: 0.1em;
-  padding-right: 0.16em;
+  padding-top: 0.09em;
+  padding-right: 0.15em;
   font-weight: 500;
-  color: #3a2e22;
+  color: #36291d;
 }
 
 /* 3D Page Turn Perspective */
@@ -124,7 +159,7 @@
   transform-style: preserve-3d;
 }
 
-/* Subtle Custom Scrollbar */
+/* Subtle Custom Scrollbar (Editor Drawer Only) */
 .codex-scroll::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -135,12 +170,12 @@
 }
 
 .codex-scroll::-webkit-scrollbar-thumb {
-  background: rgba(98, 78, 56, 0.28);
+  background: rgba(199, 169, 110, 0.28);
   border-radius: 2px;
 }
 
 .codex-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(68, 54, 40, 0.48);
+  background: rgba(199, 169, 110, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {

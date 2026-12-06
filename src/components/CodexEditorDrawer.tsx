@@ -15,6 +15,7 @@ import {
   CoverBindingTone,
   EditorSectionKey,
   FoilTone,
+  TimelineIllustrationKey,
 } from '../types/codex';
 import {
   BookSpreadDescriptor,
@@ -25,22 +26,33 @@ import {
   importCodexFromJsonFile,
   readImageFileAsDataUrl,
 } from '../utils/localCodexStorage';
-import { ArchivalPlateImage } from './OrnamentalSvg';
+import {
+  ArchivalPlateImage,
+  TimelineWoodcutIllustration,
+} from './OrnamentalSvg';
 
 const EDITOR_TABS: {
   key: EditorSectionKey;
   label: string;
-  targetId: 'COVER' | 'TOC' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
+  targetId: 'COVER' | 'TOC' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
 }[] = [
   { key: 'cover', label: '표지·영상', targetId: 'COVER' },
-  { key: 'toc', label: '속표지·목차', targetId: 'TOC' },
+  { key: 'toc', label: '속표지·차례', targetId: 'TOC' },
   { key: 'preface', label: 'I. 책머리에', targetId: 'I' },
   { key: 'synopsis', label: 'II. 시놉시스', targetId: 'II' },
   { key: 'intent', label: 'III. 연출 의도', targetId: 'III' },
   { key: 'characters', label: 'IV. 인물들', targetId: 'IV' },
   { key: 'timeline', label: 'V. 연보', targetId: 'V' },
   { key: 'stillCuts', label: 'VI. 장면들', targetId: 'VI' },
-  { key: 'colophon', label: 'VII. 만든 이들', targetId: 'VII' },
+];
+
+const TIMELINE_KEYS: TimelineIllustrationKey[] = [
+  'seed',
+  'script',
+  'visual',
+  'storyboard',
+  'animation',
+  'post',
 ];
 
 interface CodexEditorDrawerProps {
@@ -80,7 +92,7 @@ function TextInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full px-3 py-2 text-xs sm:text-[13px] rounded-xs bg-[#14120f] border border-[#c9ac72]/25 text-[#ede4cf] placeholder:text-[#7c7161] focus:outline-none focus:border-[#c9ac72]"
+      className="w-full px-3 py-2 text-xs sm:text-[13px] rounded-xs bg-[#14120f] border border-[#c7a96e]/25 text-[#ede4cf] placeholder:text-[#7c7161] focus:outline-none focus:border-[#c7a96e]"
     />
   );
 }
@@ -102,7 +114,7 @@ function TextAreaInput({
       onChange={(e) => onChange(e.target.value)}
       rows={rows}
       placeholder={placeholder}
-      className="w-full px-3 py-2 text-xs sm:text-[13px] leading-relaxed rounded-xs bg-[#14120f] border border-[#c9ac72]/25 text-[#ede4cf] placeholder:text-[#7c7161] focus:outline-none focus:border-[#c9ac72]"
+      className="w-full px-3 py-2 text-xs sm:text-[13px] leading-relaxed rounded-xs bg-[#14120f] border border-[#c7a96e]/25 text-[#ede4cf] placeholder:text-[#7c7161] focus:outline-none focus:border-[#c7a96e]"
     />
   );
 }
@@ -111,10 +123,12 @@ function ImageSlotEditor({
   label,
   value,
   onChange,
+  fallbackNode,
 }: {
   label: string;
   value: string;
   onChange: (nextUrl: string) => void;
+  fallbackNode?: React.ReactNode;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -137,7 +151,7 @@ function ImageSlotEditor({
   };
 
   return (
-    <div className="p-3 rounded-xs bg-[#181512] border border-[#c9ac72]/20 space-y-2.5">
+    <div className="p-3 rounded-xs bg-[#181512] border border-[#c7a96e]/20 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-[#d7c294]">{label}</span>
         <div className="flex items-center gap-1.5">
@@ -145,7 +159,7 @@ function ImageSlotEditor({
             type="button"
             disabled={isReading}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/35 hover:bg-[#2a4534] disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/35 hover:bg-[#443f2d] disabled:opacity-50"
           >
             <ImagePlus className="w-3.5 h-3.5" />
             {isReading ? '처리 중...' : '파일 선택'}
@@ -156,7 +170,7 @@ function ImageSlotEditor({
               onClick={() => onChange('')}
               className="px-2 py-1 text-[11px] rounded-xs border border-red-400/30 text-red-300 hover:bg-red-500/15"
             >
-              비우기
+              기본 삽화로 되돌리기
             </button>
           )}
         </div>
@@ -171,12 +185,13 @@ function ImageSlotEditor({
       />
 
       <div className="flex items-center gap-3">
-        <div className="w-16 h-16 shrink-0 rounded-xs overflow-hidden border border-[#c9ac72]/25 bg-[#12100d]">
+        <div className="w-16 h-16 shrink-0 rounded-xs overflow-hidden border border-[#c7a96e]/25 bg-[#e5d8bc]">
           <ArchivalPlateImage
             src={value}
             alt={label}
             className="w-full h-full"
-            emptyCaption="비어 있음"
+            emptyCaption="기본 삽화"
+            fallbackNode={fallbackNode}
           />
         </div>
         <div className="flex-1 min-w-0">
@@ -243,10 +258,10 @@ export function CodexEditorDrawer({
   return (
     <aside
       aria-label="책 편집 스튜디오"
-      className="w-full lg:w-[440px] xl:w-[470px] shrink-0 bg-[#1a1713] border-t lg:border-t-0 lg:border-l border-[#c9ac72]/25 flex flex-col h-[560px] lg:h-[calc(100vh-64px)] lg:sticky lg:top-16"
+      className="w-full lg:w-[440px] xl:w-[470px] shrink-0 bg-[#1a1713] border-t lg:border-t-0 lg:border-l border-[#c7a96e]/25 flex flex-col h-[560px] lg:h-[calc(100vh-64px)] lg:sticky lg:top-16"
     >
       {/* Editor Header */}
-      <div className="px-4 py-3 border-b border-[#c9ac72]/20 flex items-center justify-between gap-3 bg-[#14120f]">
+      <div className="px-4 py-3 border-b border-[#c7a96e]/20 flex items-center justify-between gap-3 bg-[#14120f]">
         <div>
           <h2 className="text-sm font-semibold text-[#e6d5b2]">로컬 편집기</h2>
           <p className="text-[11px] text-[#9b8f7d]">{saveStatusText}</p>
@@ -262,11 +277,11 @@ export function CodexEditorDrawer({
       </div>
 
       {/* Local Backup & Reset Bar */}
-      <div className="px-4 py-2.5 border-b border-[#c9ac72]/15 bg-[#161310] flex flex-wrap items-center gap-2">
+      <div className="px-4 py-2.5 border-b border-[#c7a96e]/15 bg-[#161310] flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => exportCodexAsJson(data)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-xs bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/35 hover:bg-[#2a4534]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-xs bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/35 hover:bg-[#443f2d]"
         >
           <Download className="w-3.5 h-3.5" />
           JSON 백업
@@ -275,7 +290,7 @@ export function CodexEditorDrawer({
         <button
           type="button"
           onClick={() => jsonInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-xs bg-[#221e19] text-[#dfd4be] border border-[#c9ac72]/25 hover:bg-[#2c2620]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-xs bg-[#221e19] text-[#dfd4be] border border-[#c7a96e]/25 hover:bg-[#2c2620]"
         >
           <Upload className="w-3.5 h-3.5" />
           JSON 불러오기
@@ -324,8 +339,8 @@ export function CodexEditorDrawer({
         )}
       </div>
 
-      {/* Synced Chapter Tabs */}
-      <div className="px-3 py-2 border-b border-[#c9ac72]/15 bg-[#171411] flex flex-wrap gap-1">
+      {/* Synced Chapter Tabs (I - VI) */}
+      <div className="px-3 py-2 border-b border-[#c7a96e]/15 bg-[#171411] flex flex-wrap gap-1">
         {EDITOR_TABS.map((tab) => {
           const active = tab.key === activeTab;
           const target = getChapterStartSpread(spreads, tab.targetId);
@@ -336,7 +351,7 @@ export function CodexEditorDrawer({
               onClick={() => onSelectSpread(target.spreadIndex)}
               className={`px-2 py-1 text-[11px] font-medium rounded-xs transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/40'
+                  ? 'bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/40'
                   : 'text-[#b5a996] hover:text-[#ede4cf] hover:bg-white/5 border border-transparent'
               }`}
             >
@@ -348,12 +363,12 @@ export function CodexEditorDrawer({
 
       {/* Scrollable Editor Form */}
       <div className="flex-1 overflow-y-auto codex-scroll p-4 space-y-4">
-        {/* COVER & VIDEO */}
+        {/* COVER & MAIN VIDEO LINK */}
         {activeTab === 'cover' && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <FieldLabel>표지 재질 색상</FieldLabel>
+                <FieldLabel>표지 가죽 색상</FieldLabel>
                 <select
                   value={data.meta.coverTone}
                   onChange={(e) =>
@@ -362,11 +377,11 @@ export function CodexEditorDrawer({
                       meta: { ...prev.meta, coverTone: e.target.value as CoverBindingTone },
                     }))
                   }
-                  className="w-full px-2.5 py-2 text-xs rounded-xs bg-[#14120f] border border-[#c9ac72]/25 text-[#ede4cf]"
+                  className="w-full px-2.5 py-2 text-xs rounded-xs bg-[#14120f] border border-[#c7a96e]/25 text-[#ede4cf]"
                 >
-                  <option value="forest-green">짙은 숲 녹색 양장</option>
+                  <option value="worn-olive-leather">낡은 올리브 브라운 가죽</option>
                   <option value="aged-leather">오래된 암갈색 가죽</option>
-                  <option value="slate-green">딥 슬레이트 그린</option>
+                  <option value="forest-green">짙은 숲 녹색 양장</option>
                 </select>
               </div>
               <div>
@@ -379,7 +394,7 @@ export function CodexEditorDrawer({
                       meta: { ...prev.meta, foilTone: e.target.value as FoilTone },
                     }))
                   }
-                  className="w-full px-2.5 py-2 text-xs rounded-xs bg-[#14120f] border border-[#c9ac72]/25 text-[#ede4cf]"
+                  className="w-full px-2.5 py-2 text-xs rounded-xs bg-[#14120f] border border-[#c7a96e]/25 text-[#ede4cf]"
                 >
                   <option value="antique-gold">앤틱 골드</option>
                   <option value="muted-brass">차분한 황동</option>
@@ -402,7 +417,7 @@ export function CodexEditorDrawer({
             </div>
 
             <div>
-              <FieldLabel>표지 부제 (최소 표기)</FieldLabel>
+              <FieldLabel>표지 부제</FieldLabel>
               <TextInput
                 value={data.meta.coverSubtitle}
                 onChange={(val) =>
@@ -416,7 +431,7 @@ export function CodexEditorDrawer({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <FieldLabel>표지 상단 각인</FieldLabel>
+                <FieldLabel>표지 상단 문구</FieldLabel>
                 <TextInput
                   value={data.cover.topInscription}
                   onChange={(val) =>
@@ -442,7 +457,7 @@ export function CodexEditorDrawer({
             </div>
 
             <ImageSlotEditor
-              label="표지 삽화 / 썸네일 (선택 사항)"
+              label="표지 삽화 이미지 (비워두면 고전 동판화 삽화 표시)"
               value={data.cover.thumbnailImage}
               onChange={(val) =>
                 onUpdateData((prev) => ({
@@ -452,10 +467,12 @@ export function CodexEditorDrawer({
               }
             />
 
-            <div className="pt-3 border-t border-[#c9ac72]/15 space-y-3">
-              <p className="text-xs font-semibold text-[#d7c294]">본편 영상 재생 연결</p>
+            <div className="pt-3 border-t border-[#c7a96e]/15 space-y-3">
+              <p className="text-xs font-semibold text-[#d7c294]">
+                맨 마지막 장 본편 애니메이션 링크
+              </p>
               <div>
-                <FieldLabel>영상 URL (YouTube, Vimeo, MP4 또는 상영 페이지)</FieldLabel>
+                <FieldLabel>본편 영상 URL (YouTube, Vimeo, MP4 또는 상영 페이지)</FieldLabel>
                 <TextInput
                   type="url"
                   value={data.meta.externalVideoUrl}
@@ -469,7 +486,7 @@ export function CodexEditorDrawer({
                 />
               </div>
               <div>
-                <FieldLabel>영상 버튼 문구</FieldLabel>
+                <FieldLabel>바로가기 버튼 문구</FieldLabel>
                 <TextInput
                   value={data.meta.externalVideoButtonLabel}
                   onChange={(val) =>
@@ -500,13 +517,13 @@ export function CodexEditorDrawer({
         {activeTab === 'toc' && (
           <div className="space-y-4">
             <div>
-              <FieldLabel>속표지 상단 표기</FieldLabel>
+              <FieldLabel>속표지 인용 문구</FieldLabel>
               <TextInput
-                value={data.innerTitle.halfTitleNote}
+                value={data.innerTitle.epigraphQuote}
                 onChange={(val) =>
                   onUpdateData((prev) => ({
                     ...prev,
-                    innerTitle: { ...prev.innerTitle, halfTitleNote: val },
+                    innerTitle: { ...prev.innerTitle, epigraphQuote: val },
                   }))
                 }
               />
@@ -526,7 +543,7 @@ export function CodexEditorDrawer({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <FieldLabel>제작 기록 이름</FieldLabel>
+                <FieldLabel>하단 판권 이름</FieldLabel>
                 <TextInput
                   value={data.meta.studioImprint}
                   onChange={(val) =>
@@ -551,12 +568,12 @@ export function CodexEditorDrawer({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#c9ac72]/15 space-y-2.5">
-              <p className="text-xs font-semibold text-[#d7c294]">7개 장 목차 표기</p>
+            <div className="pt-3 border-t border-[#c7a96e]/15 space-y-2.5">
+              <p className="text-xs font-semibold text-[#d7c294]">6개 장 목차 표기</p>
               {data.innerTitle.chapters.map((ch, idx) => (
                 <div
                   key={ch.chapterId}
-                  className="p-2.5 rounded-xs bg-[#14120f] border border-[#c9ac72]/15 space-y-2"
+                  className="p-2.5 rounded-xs bg-[#14120f] border border-[#c7a96e]/15 space-y-2"
                 >
                   <div className="grid grid-cols-[56px_1fr] gap-2">
                     <TextInput
@@ -903,7 +920,7 @@ export function CodexEditorDrawer({
                           id: `char-${Date.now()}`,
                           orderLabel: String(prev.charactersSection.items.length + 1),
                           name: '새 인물',
-                          englishSubtitle: 'NEW CHARACTER',
+                          roleLabel: '등장인물',
                           role: '인물 역할',
                           paragraphs: ['인물 설명을 입력하세요.'],
                           portraitImage: '',
@@ -912,7 +929,7 @@ export function CodexEditorDrawer({
                     },
                   }))
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/35"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/35"
               >
                 <Plus className="w-3.5 h-3.5" />
                 인물 추가
@@ -923,7 +940,7 @@ export function CodexEditorDrawer({
               {data.charactersSection.items.map((char, idx) => (
                 <div
                   key={char.id}
-                  className="p-3 rounded-xs bg-[#14120f] border border-[#c9ac72]/20 space-y-2.5"
+                  className="p-3 rounded-xs bg-[#14120f] border border-[#c7a96e]/20 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#d7c294]">
@@ -1032,13 +1049,13 @@ export function CodexEditorDrawer({
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <FieldLabel>영문 표기</FieldLabel>
+                      <FieldLabel>호칭 표기</FieldLabel>
                       <TextInput
-                        value={char.englishSubtitle}
+                        value={char.roleLabel}
                         onChange={(val) =>
                           onUpdateData((prev) => {
                             const items = [...prev.charactersSection.items];
-                            items[idx] = { ...char, englishSubtitle: val };
+                            items[idx] = { ...char, roleLabel: val };
                             return {
                               ...prev,
                               charactersSection: { ...prev.charactersSection, items },
@@ -1048,7 +1065,7 @@ export function CodexEditorDrawer({
                       />
                     </div>
                     <div>
-                      <FieldLabel>역할</FieldLabel>
+                      <FieldLabel>역할 설명</FieldLabel>
                       <TextInput
                         value={char.role}
                         onChange={(val) =>
@@ -1066,7 +1083,7 @@ export function CodexEditorDrawer({
                   </div>
 
                   <div>
-                    <FieldLabel>인물 설명 (줄바꿈으로 문단 구분)</FieldLabel>
+                    <FieldLabel>인물 설명 (빈 줄로 문단 구분)</FieldLabel>
                     <TextAreaInput
                       rows={4}
                       value={char.paragraphs.join('\n\n')}
@@ -1095,12 +1112,26 @@ export function CodexEditorDrawer({
           </div>
         )}
 
-        {/* V. TIMELINE */}
+        {/* V. TIMELINE (All 6 entries have individual image slots + vintage etching fallback) */}
         {activeTab === 'timeline' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div>
+              <FieldLabel>연보 머리말</FieldLabel>
+              <TextAreaInput
+                rows={2}
+                value={data.timelineSection.introNote}
+                onChange={(val) =>
+                  onUpdateData((prev) => ({
+                    ...prev,
+                    timelineSection: { ...prev.timelineSection, introNote: val },
+                  }))
+                }
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-[#c7a96e]/15">
               <span className="text-xs font-semibold text-[#d7c294]">
-                제작의 연보 ({data.timelineSection.entries.length}단계)
+                제작의 연보 ({data.timelineSection.entries.length}개 기록)
               </span>
               <button
                 type="button"
@@ -1116,12 +1147,14 @@ export function CodexEditorDrawer({
                           recordLabel: '새 기록.',
                           subtitle: '단계 제목',
                           description: '단계 설명을 입력하세요.',
+                          image: '',
+                          defaultIllustrationKey: 'seed',
                         },
                       ],
                     },
                   }))
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/35"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/35"
               >
                 <Plus className="w-3.5 h-3.5" />
                 기록 추가
@@ -1129,136 +1162,151 @@ export function CodexEditorDrawer({
             </div>
 
             <div className="space-y-3">
-              {data.timelineSection.entries.map((entry, idx) => (
-                <div
-                  key={entry.id}
-                  className="p-3 rounded-xs bg-[#14120f] border border-[#c9ac72]/20 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#d7c294]">
-                      {entry.recordLabel}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() =>
-                          onUpdateData((prev) => ({
+              {data.timelineSection.entries.map((entry, idx) => {
+                const fallbackKey =
+                  entry.defaultIllustrationKey ??
+                  TIMELINE_KEYS[idx % TIMELINE_KEYS.length];
+
+                return (
+                  <div
+                    key={entry.id}
+                    className="p-3 rounded-xs bg-[#14120f] border border-[#c7a96e]/20 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#d7c294]">
+                        {entry.recordLabel}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            onUpdateData((prev) => ({
+                              ...prev,
+                              timelineSection: {
+                                ...prev.timelineSection,
+                                entries: moveItem(prev.timelineSection.entries, idx, -1),
+                              },
+                            }))
+                          }
+                          className="p-1 text-[#cfc3ad] disabled:opacity-30 hover:bg-white/10 rounded-xs"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === data.timelineSection.entries.length - 1}
+                          onClick={() =>
+                            onUpdateData((prev) => ({
+                              ...prev,
+                              timelineSection: {
+                                ...prev.timelineSection,
+                                entries: moveItem(prev.timelineSection.entries, idx, 1),
+                              },
+                            }))
+                          }
+                          className="p-1 text-[#cfc3ad] disabled:opacity-30 hover:bg-white/10 rounded-xs"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateData((prev) => ({
+                              ...prev,
+                              timelineSection: {
+                                ...prev.timelineSection,
+                                entries: prev.timelineSection.entries.filter(
+                                  (t) => t.id !== entry.id
+                                ),
+                              },
+                            }))
+                          }
+                          className="p-1 text-red-300 hover:bg-red-500/15 rounded-xs"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <ImageSlotEditor
+                      label={`기록 ${idx + 1} 삽화 / 작업 이미지`}
+                      value={entry.image}
+                      fallbackNode={
+                        <TimelineWoodcutIllustration
+                          kind={fallbackKey}
+                          className="w-full h-full"
+                        />
+                      }
+                      onChange={(val) =>
+                        onUpdateData((prev) => {
+                          const entries = [...prev.timelineSection.entries];
+                          entries[idx] = { ...entry, image: val };
+                          return {
                             ...prev,
-                            timelineSection: {
-                              ...prev.timelineSection,
-                              entries: moveItem(prev.timelineSection.entries, idx, -1),
-                            },
-                          }))
+                            timelineSection: { ...prev.timelineSection, entries },
+                          };
+                        })
+                      }
+                    />
+
+                    <div>
+                      <FieldLabel>기록 제목</FieldLabel>
+                      <TextInput
+                        value={entry.recordLabel}
+                        onChange={(val) =>
+                          onUpdateData((prev) => {
+                            const entries = [...prev.timelineSection.entries];
+                            entries[idx] = { ...entry, recordLabel: val };
+                            return {
+                              ...prev,
+                              timelineSection: { ...prev.timelineSection, entries },
+                            };
+                          })
                         }
-                        className="p-1 text-[#cfc3ad] disabled:opacity-30 hover:bg-white/10 rounded-xs"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === data.timelineSection.entries.length - 1}
-                        onClick={() =>
-                          onUpdateData((prev) => ({
-                            ...prev,
-                            timelineSection: {
-                              ...prev.timelineSection,
-                              entries: moveItem(prev.timelineSection.entries, idx, 1),
-                            },
-                          }))
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel>세부 단계명</FieldLabel>
+                      <TextInput
+                        value={entry.subtitle}
+                        onChange={(val) =>
+                          onUpdateData((prev) => {
+                            const entries = [...prev.timelineSection.entries];
+                            entries[idx] = { ...entry, subtitle: val };
+                            return {
+                              ...prev,
+                              timelineSection: { ...prev.timelineSection, entries },
+                            };
+                          })
                         }
-                        className="p-1 text-[#cfc3ad] disabled:opacity-30 hover:bg-white/10 rounded-xs"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateData((prev) => ({
-                            ...prev,
-                            timelineSection: {
-                              ...prev.timelineSection,
-                              entries: prev.timelineSection.entries.filter((t) => t.id !== entry.id),
-                            },
-                          }))
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel>기록 설명</FieldLabel>
+                      <TextAreaInput
+                        rows={3}
+                        value={entry.description}
+                        onChange={(val) =>
+                          onUpdateData((prev) => {
+                            const entries = [...prev.timelineSection.entries];
+                            entries[idx] = { ...entry, description: val };
+                            return {
+                              ...prev,
+                              timelineSection: { ...prev.timelineSection, entries },
+                            };
+                          })
                         }
-                        className="p-1 text-red-300 hover:bg-red-500/15 rounded-xs"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      />
                     </div>
                   </div>
-
-                  <div>
-                    <FieldLabel>기록 제목</FieldLabel>
-                    <TextInput
-                      value={entry.recordLabel}
-                      onChange={(val) =>
-                        onUpdateData((prev) => {
-                          const entries = [...prev.timelineSection.entries];
-                          entries[idx] = { ...entry, recordLabel: val };
-                          return {
-                            ...prev,
-                            timelineSection: { ...prev.timelineSection, entries },
-                          };
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <FieldLabel>세부 단계명</FieldLabel>
-                    <TextInput
-                      value={entry.subtitle}
-                      onChange={(val) =>
-                        onUpdateData((prev) => {
-                          const entries = [...prev.timelineSection.entries];
-                          entries[idx] = { ...entry, subtitle: val };
-                          return {
-                            ...prev,
-                            timelineSection: { ...prev.timelineSection, entries },
-                          };
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <FieldLabel>기록 설명</FieldLabel>
-                    <TextAreaInput
-                      rows={3}
-                      value={entry.description}
-                      onChange={(val) =>
-                        onUpdateData((prev) => {
-                          const entries = [...prev.timelineSection.entries];
-                          entries[idx] = { ...entry, description: val };
-                          return {
-                            ...prev,
-                            timelineSection: { ...prev.timelineSection, entries },
-                          };
-                        })
-                      }
-                    />
-                  </div>
-                  <ImageSlotEditor
-                    label="제작 과정 이미지 (선택 사항)"
-                    value={entry.thumbnailImage ?? ''}
-                    onChange={(val) =>
-                      onUpdateData((prev) => {
-                        const entries = [...prev.timelineSection.entries];
-                        entries[idx] = { ...entry, thumbnailImage: val || undefined };
-                        return {
-                          ...prev,
-                          timelineSection: { ...prev.timelineSection, entries },
-                        };
-                      })
-                    }
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* VI. STILL CUTS */}
+        {/* VI. STILL CUTS + CLOSING PAGE LINK */}
         {activeTab === 'stillCuts' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -1288,7 +1336,7 @@ export function CodexEditorDrawer({
                     },
                   }))
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#213729] text-[#ede4cf] border border-[#c9ac72]/35"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-xs bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/35"
               >
                 <Plus className="w-3.5 h-3.5" />
                 장면 추가
@@ -1299,7 +1347,7 @@ export function CodexEditorDrawer({
               {data.stillCutsSection.items.map((still, idx) => (
                 <div
                   key={still.id}
-                  className="p-3 rounded-xs bg-[#14120f] border border-[#c9ac72]/20 space-y-2.5"
+                  className="p-3 rounded-xs bg-[#14120f] border border-[#c7a96e]/20 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-[#d7c294]">
@@ -1427,175 +1475,34 @@ export function CodexEditorDrawer({
               ))}
             </div>
 
-            <div>
-              <FieldLabel>마지막 페이지 문장</FieldLabel>
-              <TextInput
-                value={data.stillCutsSection.closingLine}
-                onChange={(val) =>
-                  onUpdateData((prev) => ({
-                    ...prev,
-                    stillCutsSection: { ...prev.stillCutsSection, closingLine: val },
-                  }))
-                }
-              />
-            </div>
-          </div>
-        )}
-
-        {/* VII. COLOPHON */}
-        {activeTab === 'colophon' && (
-          <div className="space-y-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#d7c294]">
-                  {data.colophonSection.voiceCastHeading}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
+            <div className="pt-3 border-t border-[#c7a96e]/15 space-y-3">
+              <div>
+                <FieldLabel>마지막 페이지 맺음 문장</FieldLabel>
+                <TextInput
+                  value={data.stillCutsSection.closingLine}
+                  onChange={(val) =>
                     onUpdateData((prev) => ({
                       ...prev,
-                      colophonSection: {
-                        ...prev.colophonSection,
-                        voiceCast: [
-                          ...prev.colophonSection.voiceCast,
-                          { id: `voice-${Date.now()}`, role: '배역', name: '성우 이름 입력' },
-                        ],
-                      },
+                      stillCutsSection: { ...prev.stillCutsSection, closingLine: val },
                     }))
                   }
-                  className="inline-flex items-center gap-1 text-[11px] text-[#d7c294] hover:underline"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  추가
-                </button>
+                />
               </div>
-              {data.colophonSection.voiceCast.map((item, idx) => (
-                <div key={item.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-                  <TextInput
-                    value={item.role}
-                    onChange={(val) =>
-                      onUpdateData((prev) => {
-                        const voiceCast = [...prev.colophonSection.voiceCast];
-                        voiceCast[idx] = { ...item, role: val };
-                        return { ...prev, colophonSection: { ...prev.colophonSection, voiceCast } };
-                      })
-                    }
-                  />
-                  <TextInput
-                    value={item.name}
-                    onChange={(val) =>
-                      onUpdateData((prev) => {
-                        const voiceCast = [...prev.colophonSection.voiceCast];
-                        voiceCast[idx] = { ...item, name: val };
-                        return { ...prev, colophonSection: { ...prev.colophonSection, voiceCast } };
-                      })
-                    }
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onUpdateData((prev) => ({
-                        ...prev,
-                        colophonSection: {
-                          ...prev.colophonSection,
-                          voiceCast: prev.colophonSection.voiceCast.filter((v) => v.id !== item.id),
-                        },
-                      }))
-                    }
-                    className="p-1.5 text-red-300 hover:bg-red-500/15 rounded-xs"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
 
-            <div className="pt-3 border-t border-[#c9ac72]/15 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#d7c294]">
-                  {data.colophonSection.productionHeading}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
+              <div>
+                <FieldLabel>마지막 장 본편 애니메이션 링크 URL</FieldLabel>
+                <TextInput
+                  type="url"
+                  value={data.meta.externalVideoUrl}
+                  onChange={(val) =>
                     onUpdateData((prev) => ({
                       ...prev,
-                      colophonSection: {
-                        ...prev.colophonSection,
-                        productionCrew: [
-                          ...prev.colophonSection.productionCrew,
-                          { id: `crew-${Date.now()}`, role: '역할', name: '이름 입력' },
-                        ],
-                      },
+                      meta: { ...prev.meta, externalVideoUrl: val },
                     }))
                   }
-                  className="inline-flex items-center gap-1 text-[11px] text-[#d7c294] hover:underline"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  추가
-                </button>
+                  placeholder="https://youtube.com/... 또는 https://vimeo.com/..."
+                />
               </div>
-              {data.colophonSection.productionCrew.map((item, idx) => (
-                <div key={item.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-                  <TextInput
-                    value={item.role}
-                    onChange={(val) =>
-                      onUpdateData((prev) => {
-                        const productionCrew = [...prev.colophonSection.productionCrew];
-                        productionCrew[idx] = { ...item, role: val };
-                        return {
-                          ...prev,
-                          colophonSection: { ...prev.colophonSection, productionCrew },
-                        };
-                      })
-                    }
-                  />
-                  <TextInput
-                    value={item.name}
-                    onChange={(val) =>
-                      onUpdateData((prev) => {
-                        const productionCrew = [...prev.colophonSection.productionCrew];
-                        productionCrew[idx] = { ...item, name: val };
-                        return {
-                          ...prev,
-                          colophonSection: { ...prev.colophonSection, productionCrew },
-                        };
-                      })
-                    }
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onUpdateData((prev) => ({
-                        ...prev,
-                        colophonSection: {
-                          ...prev.colophonSection,
-                          productionCrew: prev.colophonSection.productionCrew.filter(
-                            (v) => v.id !== item.id
-                          ),
-                        },
-                      }))
-                    }
-                    className="p-1.5 text-red-300 hover:bg-red-500/15 rounded-xs"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-[#c9ac72]/15">
-              <FieldLabel>판권기 맺음 문장</FieldLabel>
-              <TextInput
-                value={data.colophonSection.closingLine}
-                onChange={(val) =>
-                  onUpdateData((prev) => ({
-                    ...prev,
-                    colophonSection: { ...prev.colophonSection, closingLine: val },
-                  }))
-                }
-              />
             </div>
           </div>
         )}

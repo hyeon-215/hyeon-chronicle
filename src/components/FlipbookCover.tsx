@@ -1,27 +1,42 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
 import { CodexBookData, CoverBindingTone, FoilTone } from '../types/codex';
-import { ArchivalPlateImage } from './OrnamentalSvg';
+import { ArchivalPlateImage, CoverWoodcutEngraving } from './OrnamentalSvg';
 
 const BINDING_SURFACES: Record<CoverBindingTone, { bg: string; spine: string }> = {
-  'forest-green': {
-    bg: 'linear-gradient(155deg, #213729 0%, #18291f 48%, #111d16 100%)',
-    spine: 'linear-gradient(to right, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.04) 36%, rgba(0,0,0,0.28) 84%, rgba(0,0,0,0.08) 100%)',
+  'worn-olive-leather': {
+    bg: 'linear-gradient(156deg, #322f22 0%, #262318 48%, #1a1710 100%)',
+    spine:
+      'linear-gradient(to right, rgba(0,0,0,0.48) 0%, rgba(255,244,218,0.05) 34%, rgba(0,0,0,0.34) 84%, rgba(0,0,0,0.12) 100%)',
   },
   'aged-leather': {
-    bg: 'linear-gradient(155deg, #3a271d 0%, #2b1c14 50%, #1d120c 100%)',
-    spine: 'linear-gradient(to right, rgba(0,0,0,0.46) 0%, rgba(255,245,230,0.05) 38%, rgba(0,0,0,0.32) 85%, rgba(0,0,0,0.1) 100%)',
+    bg: 'linear-gradient(156deg, #3c291e 0%, #2d1e15 50%, #1e130c 100%)',
+    spine:
+      'linear-gradient(to right, rgba(0,0,0,0.48) 0%, rgba(255,245,230,0.05) 38%, rgba(0,0,0,0.34) 85%, rgba(0,0,0,0.12) 100%)',
   },
-  'slate-green': {
-    bg: 'linear-gradient(155deg, #1f3330 0%, #162624 48%, #0f1b19 100%)',
-    spine: 'linear-gradient(to right, rgba(0,0,0,0.44) 0%, rgba(255,255,255,0.04) 36%, rgba(0,0,0,0.3) 84%, rgba(0,0,0,0.08) 100%)',
+  'forest-green': {
+    bg: 'linear-gradient(156deg, #223528 0%, #18271e 48%, #101b14 100%)',
+    spine:
+      'linear-gradient(to right, rgba(0,0,0,0.45) 0%, rgba(255,255,255,0.04) 36%, rgba(0,0,0,0.3) 84%, rgba(0,0,0,0.1) 100%)',
   },
 };
 
-const STAMP_COLORS: Record<FoilTone, { ink: string; border: string }> = {
-  'antique-gold': { ink: '#c9ac72', border: 'rgba(201, 172, 114, 0.36)' },
-  'muted-brass': { ink: '#bfa065', border: 'rgba(191, 160, 101, 0.34)' },
-  'warm-ochre': { ink: '#cfb684', border: 'rgba(207, 182, 132, 0.36)' },
+const STAMP_COLORS: Record<FoilTone, { ink: string; border: string; sub: string }> = {
+  'antique-gold': {
+    ink: '#c7a96e',
+    border: 'rgba(199, 169, 110, 0.34)',
+    sub: '#d4c6ab',
+  },
+  'muted-brass': {
+    ink: '#bd9d62',
+    border: 'rgba(189, 157, 98, 0.32)',
+    sub: '#cebfa3',
+  },
+  'warm-ochre': {
+    ink: '#ceb480',
+    border: 'rgba(206, 180, 128, 0.34)',
+    sub: '#d9ccb2',
+  },
 };
 
 interface FlipbookCoverProps {
@@ -30,13 +45,14 @@ interface FlipbookCoverProps {
 }
 
 export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
-  const binding = BINDING_SURFACES[data.meta.coverTone] ?? BINDING_SURFACES['forest-green'];
+  const binding =
+    BINDING_SURFACES[data.meta.coverTone] ?? BINDING_SURFACES['worn-olive-leather'];
   const stamp = STAMP_COLORS[data.meta.foilTone] ?? STAMP_COLORS['antique-gold'];
   const hasCustomCoverImage = Boolean(data.cover.thumbnailImage);
 
   return (
     <div className="relative flex flex-col items-center justify-center w-full py-2">
-      {/* Matte 19th-Century Hardcover Book */}
+      {/* 19th-Century Worn Leather Bound Book Cover */}
       <div
         role="button"
         tabIndex={0}
@@ -48,11 +64,11 @@ export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
           }
         }}
         aria-label={`${data.meta.title} 표지 펼치기`}
-        className="group relative w-full max-w-[470px] aspect-[3/4.2] rounded-r-lg rounded-l-xs cursor-pointer select-none transition-transform duration-300 ease-out hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9ac72]"
+        className="group relative w-full max-w-[460px] aspect-[3/4.2] rounded-r-lg rounded-l-xs cursor-pointer select-none transition-transform duration-300 ease-out hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e]"
         style={{
           background: binding.bg,
           boxShadow:
-            '14px 20px 40px rgba(0, 0, 0, 0.65), 3px 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,248,230,0.08)',
+            '16px 22px 44px rgba(0, 0, 0, 0.68), 4px 6px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,244,220,0.08)',
         }}
       >
         {/* Aged Ivory Stacked Paper Fore-edge & Bottom Edge */}
@@ -61,112 +77,111 @@ export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
           className="absolute top-[7px] bottom-[7px] -right-[8px] w-[8px] rounded-r-xs pointer-events-none"
           style={{
             background:
-              'repeating-linear-gradient(to right, #cfc0a3 0px, #e3d6bc 1.5px, #b8a685 3px)',
-            boxShadow: 'inset 2px 0 3px rgba(0,0,0,0.3)',
+              'repeating-linear-gradient(to right, #cbbba0 0px, #dfd2b6 1.5px, #b29f7d 3px)',
+            boxShadow: 'inset 2px 0 3px rgba(0,0,0,0.34)',
           }}
         />
         <div
           aria-hidden="true"
           className="absolute left-[18px] right-0 -bottom-[6px] h-[6px] rounded-b-xs pointer-events-none"
           style={{
-            background: 'linear-gradient(to bottom, #c4b394 0%, #9b8968 100%)',
+            background: 'linear-gradient(to bottom, #bfa988 0%, #93805f 100%)',
           }}
         />
 
-        {/* Matte Cloth / Leather Texture Overlay */}
-        <div className="absolute inset-0 matte-binding-texture rounded-r-lg rounded-l-xs pointer-events-none" />
+        {/* Worn Leather Grain & Rubbed Corner Patina */}
+        <div className="absolute inset-0 worn-leather-texture rounded-r-lg rounded-l-xs pointer-events-none" />
 
-        {/* Left Book Spine with Subtle Blind-Tooled Bands */}
+        {/* Left Book Spine with Raised Cord Bands */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-8 sm:w-10 rounded-l-xs pointer-events-none"
+          className="absolute inset-y-0 left-0 w-8 sm:w-9 rounded-l-xs pointer-events-none"
           style={{
             background: binding.spine,
-            borderRight: '1px solid rgba(0,0,0,0.35)',
+            borderRight: '1px solid rgba(0,0,0,0.42)',
           }}
         >
-          {[18, 34, 66, 82].map((pct) => (
+          {[17, 33, 67, 83].map((pct) => (
             <div
               key={pct}
               className="absolute inset-x-0 h-[3px]"
               style={{
                 top: `${pct}%`,
-                background: 'linear-gradient(to bottom, rgba(255,248,230,0.08), rgba(0,0,0,0.38))',
+                background: 'linear-gradient(to bottom, rgba(255,246,224,0.09), rgba(0,0,0,0.44))',
               }}
             />
           ))}
         </div>
 
-        {/* Cover Layout: Restrained Debossed Frame + Centered Stamped Gold Title */}
-        <div className="relative h-full pl-11 sm:pl-14 pr-6 sm:pr-8 py-8 sm:py-10 flex flex-col justify-between">
-          {/* Subtle Single Debossed Border Rule */}
+        {/* Cover Composition: Blind-Tooled Frame, Restrained Foil Title, & Custom Etching */}
+        <div className="relative h-full pl-11 sm:pl-13 pr-6 sm:pr-8 py-7 sm:py-9 flex flex-col justify-between">
+          {/* Double Blind-Tooled & Gold-Rule Border Frame */}
           <div
             aria-hidden="true"
-            className="absolute top-5 right-5 bottom-5 left-12 sm:left-14 pointer-events-none border"
+            className="absolute top-5 right-5 bottom-5 left-12 sm:left-13 pointer-events-none border"
             style={{
               borderColor: stamp.border,
-              boxShadow: 'inset 0 0 0 4px transparent, inset 0 0 0 5px rgba(0,0,0,0.18)',
+              boxShadow: 'inset 0 0 0 4px transparent, inset 0 0 0 5px rgba(0,0,0,0.22)',
             }}
           />
 
-          {/* Top Restrained Inscription */}
+          {/* Top Quiet Inscription (pure Korean book imprint, no modern English tags) */}
           <div className="relative z-10 text-center pt-1">
             {data.cover.topInscription && (
               <p
-                className="text-[10px] sm:text-[11px] tracking-[0.26em] uppercase opacity-75"
-                style={{ fontFamily: 'var(--font-display)', color: stamp.ink }}
+                className="text-[11px] tracking-[0.14em] opacity-75"
+                style={{ color: stamp.sub }}
               >
                 {data.cover.topInscription}
               </p>
             )}
           </div>
 
-          {/* Centerpiece: Dignified Stamped Title & Optional Cover Illustration */}
-          <div className="relative z-10 flex flex-col items-center text-center my-auto px-3">
-            {hasCustomCoverImage && (
-              <div
-                className="w-36 sm:w-44 aspect-[3/3.6] mb-6 p-1 border bg-[#121914]/60"
-                style={{ borderColor: stamp.border }}
-              >
-                <ArchivalPlateImage
-                  src={data.cover.thumbnailImage}
-                  alt={data.meta.title}
-                  className="w-full h-full"
-                />
-              </div>
-            )}
-
+          {/* Centerpiece: Restrained Foil Title + Hand-Drawn Woodcut Engraving */}
+          <div className="relative z-10 flex flex-col items-center text-center my-auto px-2">
             <h1
-              className="text-2xl sm:text-[34px] font-semibold tracking-[0.04em] leading-snug aged-gold-stamped"
-              style={{
-                fontFamily: 'var(--font-body)',
-                textWrap: 'balance',
-              }}
+              className="text-[22px] sm:text-[26px] font-semibold tracking-[0.04em] leading-snug aged-gold-stamped whitespace-nowrap"
+              style={{ fontFamily: 'var(--font-body)' }}
             >
-              {data.meta.title}
+              〈{data.meta.title}〉
             </h1>
 
             {data.meta.coverSubtitle && (
-              <>
-                <div
-                  className="w-14 h-px my-4 opacity-50"
-                  style={{ backgroundColor: stamp.ink }}
-                />
-                <p
-                  className="text-xs sm:text-[13px] tracking-wider leading-relaxed max-w-[260px] opacity-85"
-                  style={{ color: '#d7cab0' }}
-                >
-                  {data.meta.coverSubtitle}
-                </p>
-              </>
+              <p
+                className="text-xs tracking-wider leading-relaxed mt-2 opacity-80"
+                style={{ color: stamp.sub }}
+              >
+                {data.meta.coverSubtitle}
+              </p>
             )}
+
+            {/* Etching Illustration Plate (Custom image if uploaded, else bespoke SVG woodcut) */}
+            <div className="w-full max-w-[260px] sm:max-w-[280px] my-5">
+              {hasCustomCoverImage ? (
+                <div
+                  className="p-1.5 border bg-[#14110c]/70"
+                  style={{ borderColor: stamp.border }}
+                >
+                  <ArchivalPlateImage
+                    src={data.cover.thumbnailImage}
+                    alt={data.meta.title}
+                    className="w-full aspect-[16/11]"
+                  />
+                </div>
+              ) : (
+                <CoverWoodcutEngraving
+                  inkColor={stamp.ink}
+                  className="w-full h-auto opacity-90"
+                />
+              )}
+            </div>
           </div>
 
-          {/* Bottom Year & Subtle Open Affordance */}
-          <div className="relative z-10 flex flex-col items-center gap-3 pb-1">
+          {/* Bottom Year & Quiet Open Affordance */}
+          <div className="relative z-10 flex flex-col items-center gap-2.5 pb-1">
             {data.cover.bottomMark && (
               <span
-                className="text-[10px] tracking-[0.24em] uppercase opacity-65 tabular-nums"
+                className="text-[11px] tracking-[0.22em] opacity-65 tabular-nums"
                 style={{ fontFamily: 'var(--font-display)', color: stamp.ink }}
               >
                 {data.cover.bottomMark}

@@ -2,10 +2,38 @@ import { CodexBookData, TocChapterMeta } from '../types/codex';
 
 export type BookSpreadDescriptor =
   | { type: 'cover'; spreadIndex: number; chapterId: 'COVER'; label: string }
-  | { type: 'toc'; spreadIndex: number; chapterId: 'TOC'; label: string; leftPage: number; rightPage: number }
-  | { type: 'preface'; spreadIndex: number; chapterId: 'I'; label: string; leftPage: number; rightPage: number }
-  | { type: 'synopsis'; spreadIndex: number; chapterId: 'II'; label: string; leftPage: number; rightPage: number }
-  | { type: 'intent'; spreadIndex: number; chapterId: 'III'; label: string; leftPage: number; rightPage: number }
+  | {
+      type: 'toc';
+      spreadIndex: number;
+      chapterId: 'TOC';
+      label: string;
+      leftPage: number;
+      rightPage: number;
+    }
+  | {
+      type: 'preface';
+      spreadIndex: number;
+      chapterId: 'I';
+      label: string;
+      leftPage: number;
+      rightPage: number;
+    }
+  | {
+      type: 'synopsis';
+      spreadIndex: number;
+      chapterId: 'II';
+      label: string;
+      leftPage: number;
+      rightPage: number;
+    }
+  | {
+      type: 'intent';
+      spreadIndex: number;
+      chapterId: 'III';
+      label: string;
+      leftPage: number;
+      rightPage: number;
+    }
   | {
       type: 'character';
       spreadIndex: number;
@@ -22,6 +50,9 @@ export type BookSpreadDescriptor =
       label: string;
       timelinePage: number;
       totalTimelinePages: number;
+      startEntryIndex: number;
+      leftEntriesCount: number;
+      rightEntriesCount: number;
       leftPage: number;
       rightPage: number;
     }
@@ -34,8 +65,7 @@ export type BookSpreadDescriptor =
       totalStillPages: number;
       leftPage: number;
       rightPage: number;
-    }
-  | { type: 'colophon'; spreadIndex: number; chapterId: 'VII'; label: string; leftPage: number; rightPage: number };
+    };
 
 export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
   const spreads: BookSpreadDescriptor[] = [];
@@ -57,7 +87,6 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
       | Omit<Extract<BookSpreadDescriptor, { type: 'character' }>, 'spreadIndex' | 'leftPage' | 'rightPage'>
       | Omit<Extract<BookSpreadDescriptor, { type: 'timeline' }>, 'spreadIndex' | 'leftPage' | 'rightPage'>
       | Omit<Extract<BookSpreadDescriptor, { type: 'stillCuts' }>, 'spreadIndex' | 'leftPage' | 'rightPage'>
-      | Omit<Extract<BookSpreadDescriptor, { type: 'colophon' }>, 'spreadIndex' | 'leftPage' | 'rightPage'>
   ) => {
     const spreadIndex = spreads.length;
     const leftPage = pageNum;
@@ -71,7 +100,7 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
     } as BookSpreadDescriptor);
   };
 
-  pushSpread({ type: 'toc', chapterId: 'TOC', label: '목차' });
+  pushSpread({ type: 'toc', chapterId: 'TOC', label: '차례' });
   pushSpread({ type: 'preface', chapterId: 'I', label: `I. ${data.preface.title}` });
   pushSpread({ type: 'synopsis', chapterId: 'II', label: `II. ${data.synopsisSection.title}` });
   pushSpread({ type: 'intent', chapterId: 'III', label: `III. ${data.intentSection.title}` });
@@ -87,22 +116,40 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
     });
   }
 
-  const timelinePerSpread = 6;
-  const totalTimelinePages = Math.max(
-    1,
-    Math.ceil(data.timelineSection.entries.length / timelinePerSpread)
-  );
+  // Timeline: Spread 0 = Intro + etching plate on left, first 2 entries on right.
+  // Subsequent spreads = 2 entries on left, 2 entries on right (zero-scroll guaranteed).
+  const timelineCount = data.timelineSection.entries.length;
+  const extraTimelineSpreads = timelineCount > 2 ? Math.ceil((timelineCount - 2) / 4) : 0;
+  const totalTimelinePages = 1 + extraTimelineSpreads;
+
   for (let t = 0; t < totalTimelinePages; t++) {
-    pushSpread({
-      type: 'timeline',
-      chapterId: 'V',
-      label: `V. ${data.timelineSection.title}`,
-      timelinePage: t,
-      totalTimelinePages,
-    });
+    if (t === 0) {
+      pushSpread({
+        type: 'timeline',
+        chapterId: 'V',
+        label: `V. ${data.timelineSection.title}`,
+        timelinePage: t,
+        totalTimelinePages,
+        startEntryIndex: 0,
+        leftEntriesCount: 0,
+        rightEntriesCount: Math.min(2, timelineCount),
+      });
+    } else {
+      const startEntryIndex = 2 + (t - 1) * 4;
+      pushSpread({
+        type: 'timeline',
+        chapterId: 'V',
+        label: `V. ${data.timelineSection.title}`,
+        timelinePage: t,
+        totalTimelinePages,
+        startEntryIndex,
+        leftEntriesCount: 2,
+        rightEntriesCount: 2,
+      });
+    }
   }
 
-  // Still cuts: 2 items per spread, plus 1 final slot reserved for the closing line
+  // Still cuts: 2 items per spread, plus 1 final closing page (with main animation link)
   const stillSlotCount = data.stillCutsSection.items.length + 1;
   const totalStillPages = Math.max(1, Math.ceil(stillSlotCount / 2));
   for (let s = 0; s < totalStillPages; s++) {
@@ -114,8 +161,6 @@ export function buildBookSpreads(data: CodexBookData): BookSpreadDescriptor[] {
       totalStillPages,
     });
   }
-
-  pushSpread({ type: 'colophon', chapterId: 'VII', label: `VII. ${data.colophonSection.title}` });
 
   return spreads;
 }

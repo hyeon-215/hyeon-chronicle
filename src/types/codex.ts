@@ -1,14 +1,18 @@
-export type CoverBindingTone = 'forest-green' | 'aged-leather' | 'slate-green';
+export type CoverBindingTone = 'worn-olive-leather' | 'aged-leather' | 'forest-green';
 export type FoilTone = 'antique-gold' | 'muted-brass' | 'warm-ochre';
+
+export type CharacterIllustrationKey = 'piper' | 'johannes' | 'finn' | 'theo';
+export type TimelineIllustrationKey = 'seed' | 'script' | 'visual' | 'storyboard' | 'animation' | 'post';
 
 export interface CharacterItem {
   id: string;
   orderLabel: string;
   name: string;
-  englishSubtitle: string;
+  roleLabel: string;
   role: string;
   paragraphs: string[];
   portraitImage: string;
+  defaultIllustrationKey?: CharacterIllustrationKey;
 }
 
 export interface TimelineEntry {
@@ -16,7 +20,8 @@ export interface TimelineEntry {
   recordLabel: string;
   subtitle: string;
   description: string;
-  thumbnailImage?: string;
+  image: string;
+  defaultIllustrationKey?: TimelineIllustrationKey;
 }
 
 export interface StillCutItem {
@@ -27,14 +32,8 @@ export interface StillCutItem {
   image: string;
 }
 
-export interface CreditEntry {
-  id: string;
-  role: string;
-  name: string;
-}
-
 export interface TocChapterMeta {
-  chapterId: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
+  chapterId: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
   romanNumeral: string;
   title: string;
   shortDesc: string;
@@ -61,7 +60,7 @@ export interface CodexBookData {
     bottomMark: string;
   };
   innerTitle: {
-    halfTitleNote: string;
+    epigraphQuote: string;
     editionLine: string;
     tocTitle: string;
     tocSubtitle: string;
@@ -96,6 +95,7 @@ export interface CodexBookData {
     romanNumeral: string;
     title: string;
     subtitle: string;
+    introNote: string;
     entries: TimelineEntry[];
   };
   stillCutsSection: {
@@ -103,16 +103,6 @@ export interface CodexBookData {
     title: string;
     subtitle: string;
     items: StillCutItem[];
-    closingLine: string;
-  };
-  colophonSection: {
-    romanNumeral: string;
-    title: string;
-    subtitle: string;
-    voiceCastHeading: string;
-    voiceCast: CreditEntry[];
-    productionHeading: string;
-    productionCrew: CreditEntry[];
     closingLine: string;
   };
 }
@@ -125,5 +115,4 @@ export type EditorSectionKey =
   | 'intent'
   | 'characters'
   | 'timeline'
-  | 'stillCuts'
-  | 'colophon';
+  | 'stillCuts';
