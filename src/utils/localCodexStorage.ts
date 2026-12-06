@@ -1,0 +1,308 @@
+import { DEFAULT_CODEX_DATA } from '../data/defaultCodex';
+import { CodexBookData } from '../types/codex';
+
+const DB_NAME = 'antique_codex_local_db';
+const DB_VERSION = 1;
+const STORE_NAME = 'codex_store';
+const RECORD_KEY = 'primary_codex_v1';
+const LAST_SPREAD_KEY = 'antique_codex_last_spread';
+
+const OLD_STARCLOCK_ASSETS = [
+  'cover_emblem_medallion_',
+  'character_aria_portrait_',
+  'character_thorne_portrait_',
+  'still_observatory_night_',
+  'still_library_alchemy_',
+];
+
+function isLegacySampleImage(url?: string): boolean {
+  if (!url) return true;
+  return OLD_STARCLOCK_ASSETS.some((prefix) => url.includes(prefix));
+}
+
+function openCodexDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof window === 'undefined' || !window.indexedDB) {
+      reject(new Error('IndexedDB is unavailable in this environment.'));
+      return;
+    }
+    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error('Failed to open IndexedDB.'));
+  });
+}
+
+export async function loadCodexFromLocal(): Promise<CodexBookData> {
+  try {
+    const db = await openCodexDB();
+    return await new Promise<CodexBookData>((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(RECORD_KEY);
+      req.onsuccess = () => {
+        if (req.result && typeof req.result === 'object') {
+          const stored = req.result as Partial<CodexBookData> & Record<string, unknown>;
+          if ((stored.version ?? 1) < DEFAULT_CODEX_DATA.version) {
+            resolve(migrateFromPreviousVersion(stored));
+          } else {
+            resolve(mergeWithDefault(stored));
+          }
+        } else {
+          resolve(DEFAULT_CODEX_DATA);
+        }
+      };
+      req.onerror = () => resolve(DEFAULT_CODEX_DATA);
+    });
+  } catch {
+    try {
+      const fallback = window.localStorage.getItem(RECORD_KEY);
+      if (fallback) {
+        const parsed = JSON.parse(fallback) as Partial<CodexBookData> & Record<string, unknown>;
+        if ((parsed.version ?? 1) < DEFAULT_CODEX_DATA.version) {
+          return migrateFromPreviousVersion(parsed);
+        }
+        return mergeWithDefault(parsed);
+      }
+    } catch {
+      // Ignore fallback error
+    }
+    return DEFAULT_CODEX_DATA;
+  }
+}
+
+/**
+ * When upgrading from v1/v2 to v3 (the 7-chapter literary edition),
+ * preserve any user-uploaded images (data URLs or custom paths) and external video URL
+ * while adopting the new 7-chapter manuscript structure cleanly.
+ */
+function migrateFromPreviousVersion(
+  oldData: Partial<CodexBookData> & Record<string, unknown>
+): CodexBookData {
+  const next = structuredClone(DEFAULT_CODEX_DATA);
+
+  // Preserve custom external video URL if user set one (other than generic placeholder)
+  const oldVideo = oldData.meta?.externalVideoUrl;
+  if (oldVideo && oldVideo !== 'https://vimeo.com/') {
+    next.meta.externalVideoUrl = oldVideo;
+  }
+
+  // Preserve custom cover thumbnail if user uploaded one
+  const oldCoverImg = oldData.cover?.thumbnailImage;
+  if (oldCoverImg && !isLegacySampleImage(oldCoverImg)) {
+    next.cover.thumbnailImage = oldCoverImg;
+  }
+
+  // Preserve any custom character portraits uploaded by user in v1/v2
+  const oldChars = (oldData.charactersSection as { items?: Array<{ name?: string; portraitImage?: string }> } | undefined)?.items;
+  if (Array.isArray(oldChars)) {
+    next.charactersSection.items = next.charactersSection.items.map((char) => {
+      const matched = oldChars.find(
+        (c) => c.name && (c.name.includes(char.name) || char.name.includes(c.name))
+      );
+      if (matched?.portraitImage && !isLegacySampleImage(matched.portraitImage)) {
+        return { ...char, portraitImage: matched.portraitImage };
+      }
+      return char;
+    });
+  }
+
+  // Preserve any custom still-cut images uploaded by user in v1/v2
+  const oldStills = (oldData.stillCutsSection as { items?: Array<{ image?: string }> } | undefined)?.items;
+  if (Array.isArray(oldStills)) {
+    next.stillCutsSection.items = next.stillCutsSection.items.map((still, idx) => {
+      const candidate = oldStills[idx]?.image;
+      if (candidate && !isLegacySampleImage(candidate)) {
+        return { ...still, image: candidate };
+      }
+      return still;
+    });
+  }
+
+  return next;
+}
+
+export async function saveCodexToLocal(data: CodexBookData): Promise<void> {
+  const payload: CodexBookData = {
+    ...data,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    const db = await openCodexDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.put(payload, RECORD_KEY);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error ?? new Error('IndexedDB write failed'));
+    });
+  } catch {
+    window.localStorage.setItem(RECORD_KEY, JSON.stringify(payload));
+  }
+}
+
+export async function resetCodexLocal(): Promise<CodexBookData> {
+  const fresh: CodexBookData = {
+    ...structuredClone(DEFAULT_CODEX_DATA),
+    updatedAt: new Date().toISOString(),
+  };
+  await saveCodexToLocal(fresh);
+  return fresh;
+}
+
+export function loadLastSpreadIndex(): number {
+  try {
+    const raw = window.localStorage.getItem(LAST_SPREAD_KEY);
+    if (!raw) return 0;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isNaN(parsed) || parsed < 0 || parsed > 30) return 0;
+    return parsed;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveLastSpreadIndex(index: number): void {
+  try {
+    window.localStorage.setItem(LAST_SPREAD_KEY, String(index));
+  } catch {
+    // Ignore storage error
+  }
+}
+
+export function readImageFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('이미지 파일(JPG, PNG, WebP 등)만 업로드할 수 있습니다.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('이미지 파일을 읽는 중 오류가 발생했습니다.'));
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) {
+        reject(new Error('이미지 데이터를 불러올 수 없습니다.'));
+        return;
+      }
+
+      if (file.size <= 1_500_000 || file.type === 'image/svg+xml') {
+        resolve(result);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 2000;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(result);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/webp', 0.9);
+        resolve(compressed || result);
+      };
+      img.onerror = () => resolve(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function exportCodexAsJson(data: CodexBookData): void {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  const safeName = (data.meta.title || 'hamelin-codex')
+    .toLowerCase()
+    .replace(/[^a-z0-9가-힣-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  anchor.href = url;
+  anchor.download = `${safeName || 'hamelin-codex'}.codex.json`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+export async function importCodexFromJsonFile(file: File): Promise<CodexBookData> {
+  const text = await file.text();
+  const parsed = JSON.parse(text) as Partial<CodexBookData>;
+  if (!parsed || typeof parsed !== 'object' || !parsed.meta || !parsed.cover) {
+    throw new Error('올바른 고서 도록 JSON 파일 형식이 아닙니다.');
+  }
+  const merged = mergeWithDefault(parsed);
+  await saveCodexToLocal(merged);
+  return merged;
+}
+
+function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
+  return {
+    ...DEFAULT_CODEX_DATA,
+    ...partial,
+    meta: { ...DEFAULT_CODEX_DATA.meta, ...(partial.meta ?? {}) },
+    cover: { ...DEFAULT_CODEX_DATA.cover, ...(partial.cover ?? {}) },
+    innerTitle: {
+      ...DEFAULT_CODEX_DATA.innerTitle,
+      ...(partial.innerTitle ?? {}),
+      chapters: partial.innerTitle?.chapters ?? DEFAULT_CODEX_DATA.innerTitle.chapters,
+    },
+    preface: {
+      ...DEFAULT_CODEX_DATA.preface,
+      ...(partial.preface ?? {}),
+      paragraphs: partial.preface?.paragraphs ?? DEFAULT_CODEX_DATA.preface.paragraphs,
+    },
+    synopsisSection: {
+      ...DEFAULT_CODEX_DATA.synopsisSection,
+      ...(partial.synopsisSection ?? {}),
+      paragraphs:
+        partial.synopsisSection?.paragraphs ?? DEFAULT_CODEX_DATA.synopsisSection.paragraphs,
+    },
+    intentSection: {
+      ...DEFAULT_CODEX_DATA.intentSection,
+      ...(partial.intentSection ?? {}),
+      paragraphs:
+        partial.intentSection?.paragraphs ?? DEFAULT_CODEX_DATA.intentSection.paragraphs,
+    },
+    charactersSection: {
+      ...DEFAULT_CODEX_DATA.charactersSection,
+      ...(partial.charactersSection ?? {}),
+      items: partial.charactersSection?.items ?? DEFAULT_CODEX_DATA.charactersSection.items,
+    },
+    timelineSection: {
+      ...DEFAULT_CODEX_DATA.timelineSection,
+      ...(partial.timelineSection ?? {}),
+      entries: partial.timelineSection?.entries ?? DEFAULT_CODEX_DATA.timelineSection.entries,
+    },
+    stillCutsSection: {
+      ...DEFAULT_CODEX_DATA.stillCutsSection,
+      ...(partial.stillCutsSection ?? {}),
+      items: partial.stillCutsSection?.items ?? DEFAULT_CODEX_DATA.stillCutsSection.items,
+    },
+    colophonSection: {
+      ...DEFAULT_CODEX_DATA.colophonSection,
+      ...(partial.colophonSection ?? {}),
+      voiceCast:
+        partial.colophonSection?.voiceCast ?? DEFAULT_CODEX_DATA.colophonSection.voiceCast,
+      productionCrew:
+        partial.colophonSection?.productionCrew ??
+        DEFAULT_CODEX_DATA.colophonSection.productionCrew,
+    },
+  };
+}

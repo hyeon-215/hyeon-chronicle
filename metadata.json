@@ -1,0 +1,6 @@
+{
+  "name": "하멜른 너머의 연대기 — Antique Codex Flipbook",
+  "description": "피리 부는 사나이 그 뒷이야기 애니메이션 시나리오 기반 서양 중세 고서 디지털 플립북",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
