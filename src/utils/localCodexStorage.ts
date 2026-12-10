@@ -77,10 +77,9 @@ export async function loadCodexFromLocal(): Promise<CodexBookData> {
 }
 
 /**
- * Upgrade v1–v4 stored data cleanly to v5:
- * - Removes legacy colophonSection / VII chapter
- * - Strips modern English UI subtitles
- * - Preserves user-uploaded images, character portraits, timeline images, still cuts, and externalVideoUrl
+ * Upgrade stored v1–v5 codex data cleanly to v6 (15-page reference edition):
+ * - Adopts condensed single-page texts, navy-charcoal cover, and Piper/Johannes/Theo/Finn order
+ * - Preserves all user-uploaded portraits, cover image, timeline images, still cuts, and externalVideoUrl
  */
 function migrateFromPreviousVersion(
   oldData: Partial<CodexBookData> & Record<string, unknown>
@@ -190,7 +189,7 @@ export function loadLastSpreadIndex(): number {
     const raw = window.localStorage.getItem(LAST_SPREAD_KEY);
     if (!raw) return 0;
     const parsed = Number.parseInt(raw, 10);
-    if (Number.isNaN(parsed) || parsed < 0 || parsed > 30) return 0;
+    if (Number.isNaN(parsed) || parsed < 0 || parsed > 20) return 0;
     return parsed;
   } catch {
     return 0;
@@ -283,9 +282,12 @@ export async function importCodexFromJsonFile(file: File): Promise<CodexBookData
 
 function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
   const rawChapters = partial.innerTitle?.chapters ?? DEFAULT_CODEX_DATA.innerTitle.chapters;
-  const filteredChapters = rawChapters.filter(
-    (c) => (c.chapterId as string) !== 'VII'
-  );
+  const filteredChapters = rawChapters
+    .filter((c) => (c.chapterId as string) !== 'VII')
+    .map((c, idx) => ({
+      ...DEFAULT_CODEX_DATA.innerTitle.chapters[idx],
+      ...c,
+    }));
 
   const rawEntries = (partial.timelineSection?.entries ??
     DEFAULT_CODEX_DATA.timelineSection.entries) as Array<

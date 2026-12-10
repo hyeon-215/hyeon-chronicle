@@ -2,120 +2,329 @@ import React, { useEffect, useState } from 'react';
 import { CharacterIllustrationKey, TimelineIllustrationKey } from '../types/codex';
 
 /**
- * Restrained woodcut printer's rule
+ * Reference 1: 6-Point Gold Foil Star flanking cover title lines
  */
-export function WoodcutRule({ className = '' }: { className?: string }) {
+export function SixPointStar({
+  color = '#d4af37',
+  className = 'w-3 h-3',
+}: {
+  color?: string;
+  className?: string;
+}) {
   return (
-    <div className={`flex items-center justify-center gap-3 ${className}`} aria-hidden="true">
-      <span className="h-px flex-1 bg-[#4b3e30]/25" />
-      <svg viewBox="0 0 28 12" className="h-3 w-7 shrink-0 text-[#4b3e30]/55" fill="none">
-        <path d="M1 6H9M19 6H27" stroke="currentColor" strokeWidth="0.85" />
-        <path
-          d="M14 2L17.5 6L14 10L10.5 6L14 2Z"
-          stroke="currentColor"
-          strokeWidth="0.85"
-          fill="currentColor"
-          fillOpacity="0.12"
-        />
-      </svg>
-      <span className="h-px flex-1 bg-[#4b3e30]/25" />
-    </div>
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
+      <path d="M8 1L10.2 5.4L14.8 5.4L11.8 8.4L14.2 12.2L9.6 11.4L8 15L6.4 11.4L1.8 12.2L4.2 8.4L1.2 5.4L5.8 5.4L8 1Z" fill={color} />
+    </svg>
   );
 }
 
 /**
- * 19th-century woodcut-style flute vignette (narrative motif preserved)
+ * Reference 1: Tall Gold-Foil Woodcut Frame for the Navy-Charcoal Cover
+ * Features arched woodland trees, crescent moon, winding forest path, Hamelin spires,
+ * Pied Piper playing flute, and the three trailing children.
+ */
+export function CoverWoodcutEngraving({
+  inkColor = '#d4af37',
+  className = '',
+}: {
+  inkColor?: string;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="0 0 220 270" fill="none" aria-hidden="true" className={className}>
+      {/* Outer Rectangular Woodcut Frame */}
+      <rect x="14" y="34" width="192" height="226" stroke={inkColor} strokeWidth="1.5" />
+      <rect x="18" y="38" width="184" height="218" stroke={inkColor} strokeOpacity="0.45" strokeWidth="0.7" />
+
+      {/* Crescent Moon Centered Above the Archway (Image 1 signature motif) */}
+      <path
+        d="M118 14C102 14 91 26 91 41C91 56 103 67 118 67C109 63 104 53 104 41C104 29 109 19 118 14Z"
+        fill={inkColor}
+      />
+
+      {/* Left & Right Framing Oak/Forest Trees Forming an Arch */}
+      <g fill={inkColor}>
+        {/* Left Tree Trunk & Roots */}
+        <path d="M18 256H38C36 226 35 168 38 118C41 94 56 80 86 72L82 66C52 74 34 88 28 112L26 256Z" />
+        {/* Right Tree Trunk & Roots */}
+        <path d="M202 256H182C184 226 185 168 182 118C179 94 164 80 134 72L138 66C168 74 186 88 192 112L194 256Z" />
+      </g>
+
+      {/* Stylized Gold Leaf Canopy Clusters at Top Left & Right (Image 1 foliage style) */}
+      <g stroke={inkColor} strokeWidth="1" fill={inkColor} fillOpacity="0.9">
+        {[
+          'M22 68C20 56 28 46 36 52C38 40 50 38 54 48C62 42 74 48 72 60C82 62 84 74 72 78C64 84 52 80 46 74C36 80 24 76 22 68Z',
+          'M198 68C200 56 192 46 184 52C182 40 170 38 166 48C158 42 146 48 148 60C138 62 136 74 148 78C156 84 168 80 174 74C184 80 196 76 198 68Z',
+        ].map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      {/* Negative-space leaf vein cuts inside canopies */}
+      <g stroke="#1e242b" strokeWidth="1.2">
+        <path d="M38 56L48 68M54 50L56 68M68 58L58 70M182 56L172 68M166 50L164 68M152 58L162 70" />
+      </g>
+
+      {/* Distant Rolling Hills & Hamelin Spires Along Horizon */}
+      <path d="M40 108C76 96 144 96 180 108" stroke={inkColor} strokeWidth="1.1" />
+      <path
+        d="M52 104L60 90L66 101L74 82L82 99L90 92L96 103"
+        stroke={inkColor}
+        strokeWidth="1"
+        fill={inkColor}
+        fillOpacity="0.22"
+      />
+
+      {/* Winding Path / Stream Sweeping from Horizon Down to Foreground */}
+      <path
+        d="M112 104C98 122 138 134 114 156C88 180 144 198 106 228C88 242 66 250 52 256"
+        stroke={inkColor}
+        strokeWidth="1.6"
+      />
+      <path
+        d="M122 104C112 122 152 136 128 160C106 182 162 200 130 232C118 244 104 252 94 256"
+        stroke={inkColor}
+        strokeOpacity="0.7"
+        strokeWidth="1.1"
+      />
+      {/* Horizontal woodcut water/path ripples */}
+      {[120, 146, 174, 206, 236].map((y, idx) => (
+        <line
+          key={y}
+          x1={92 + idx * 4}
+          y1={y}
+          x2={142 - idx * 3}
+          y2={y}
+          stroke={inkColor}
+          strokeOpacity="0.45"
+          strokeWidth="0.8"
+          strokeDasharray="6 4"
+        />
+      ))}
+
+      {/* Pied Piper Gold Silhouette (Center-Right Foreground) */}
+      <g fill={inkColor}>
+        <path d="M138 148L154 142L158 151L136 153Z" />
+        <path d="M153 143C161 134 168 131 172 133" stroke={inkColor} strokeWidth="1.2" fill="none" />
+        <circle cx="145" cy="158" r="5.5" />
+        <path d="M141 164C128 182 120 198 115 212L139 209L144 238L152 238L152 164Z" />
+        {/* Flute */}
+        <path d="M148 160L178 152" stroke={inkColor} strokeWidth="2.1" />
+        <path
+          d="M179 147C186 143 190 146 196 142M181 155C188 152 192 156 198 152"
+          stroke={inkColor}
+          strokeOpacity="0.65"
+          strokeWidth="0.9"
+          strokeDasharray="2 2.5"
+          fill="none"
+        />
+      </g>
+
+      {/* Three Trailing Children Silhouettes */}
+      <g fill={inkColor}>
+        {/* Johannes (Foreground Left) */}
+        <circle cx="62" cy="196" r="4.2" />
+        <path d="M60 201L53 230L64 230L65 246L70 246L67 201Z" />
+        {/* Finn (Mid Left) */}
+        <circle cx="88" cy="176" r="3.8" />
+        <path d="M86 180L81 206L90 206L91 220L95 220L92 180Z" />
+        {/* Theo (Closest behind Piper) */}
+        <circle cx="112" cy="166" r="3.4" />
+        <path d="M110 170L106 192L115 192L116 204L119 204L116 170Z" />
+      </g>
+
+      {/* Foreground Woodcut Grass Blades */}
+      <path
+        d="M38 256C44 244 48 242 52 256M156 256C162 242 168 242 174 256M176 256C180 246 184 246 188 256"
+        stroke={inkColor}
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Reference 2 Layout + Reference 3 Gold/Charcoal Ink Tone:
+ * Delicate Engraved Botanical Vine Headpiece for Table of Contents (1면)
+ */
+export function TocVineHeadpiece({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 320 68" fill="none" aria-hidden="true" className={className}>
+      {/* Central Flower Blossom */}
+      <path
+        d="M160 12C154 20 154 30 160 38C166 30 166 20 160 12Z"
+        stroke="#2c241b"
+        strokeWidth="1"
+        fill="#c49d40"
+        fillOpacity="0.65"
+      />
+      <path
+        d="M160 20C148 24 146 36 154 44M160 20C172 24 174 36 166 44"
+        stroke="#2c241b"
+        strokeWidth="0.95"
+      />
+      {/* Left & Right Sweeping Vine Scrolls */}
+      <path
+        d="M150 22C116 12 72 10 38 18C26 21 20 30 28 36C36 40 46 34 42 26"
+        stroke="#b89036"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M170 22C204 12 248 10 282 18C294 21 300 30 292 36C284 40 274 34 278 26"
+        stroke="#b89036"
+        strokeWidth="1.4"
+      />
+      {/* Symmetrical Acanthus Leaf Clusters */}
+      <path
+        d="M92 20C76 26 68 42 54 54C64 46 76 42 82 48C78 52 72 58 64 62C80 56 92 44 98 28Z"
+        stroke="#2c241b"
+        strokeWidth="0.85"
+        fill="#c49d40"
+        fillOpacity="0.45"
+      />
+      <path
+        d="M228 20C244 26 252 42 266 54C256 46 244 42 238 48C242 52 248 58 256 62C240 56 228 44 222 28Z"
+        stroke="#2c241b"
+        strokeWidth="0.85"
+        fill="#c49d40"
+        fillOpacity="0.45"
+      />
+      {/* Fine Berries & Tendrils */}
+      {[48, 62, 114, 206, 258, 272].map((cx) => (
+        <circle key={cx} cx={cx} cy="16" r="2.2" fill="#b89036" stroke="#2c241b" strokeWidth="0.7" />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Reference 3 (LE RUBIS) Style Symmetrical Gold & Charcoal Ornamental Headpiece
+ */
+export function GoldBotanicalHeadpiece({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 340 84" fill="none" aria-hidden="true" className={className}>
+      {/* Gold Arched Botanical Foliage Dome */}
+      <g fill="#c69e42" fillOpacity="0.88" stroke="#8a6a22" strokeWidth="0.6">
+        <path d="M170 8C164 20 164 38 170 72C176 38 176 20 170 8Z" />
+        <path d="M170 52C152 42 138 28 124 22C134 36 148 48 168 58Z" />
+        <path d="M170 52C188 42 202 28 216 22C206 36 192 48 172 58Z" />
+        <path d="M168 62C144 58 118 46 96 42C112 56 138 66 168 68Z" />
+        <path d="M172 62C196 58 222 46 244 42C228 56 202 66 172 68Z" />
+      </g>
+
+      {/* Charcoal-Black Accent Rosettes Inside the Foliage */}
+      {[
+        { x: 170, y: 18, r: 4.5 },
+        { x: 146, y: 26, r: 4 },
+        { x: 194, y: 26, r: 4 },
+        { x: 124, y: 38, r: 3.5 },
+        { x: 216, y: 38, r: 3.5 },
+      ].map((dot, idx) => (
+        <g key={idx}>
+          <circle cx={dot.x} cy={dot.y} r={dot.r + 2} fill="#c69e42" fillOpacity="0.4" />
+          <circle cx={dot.x} cy={dot.y} r={dot.r} fill="#2b251f" />
+          <circle cx={dot.x} cy={dot.y} r={1.3} fill="#f2ead8" />
+        </g>
+      ))}
+
+      {/* Symmetrical Charcoal Silhouettes Flanking Left & Right (Ref 3 dark guardians) */}
+      <g fill="#2b251f" stroke="#c69e42" strokeWidth="0.9">
+        <path d="M30 74C36 68 42 62 46 52C50 44 62 42 74 46C86 50 98 56 114 60C122 62 128 68 126 74Z" />
+        <path d="M310 74C304 68 298 62 294 52C290 44 278 42 266 46C254 50 242 56 226 60C218 62 212 68 214 74Z" />
+      </g>
+      {/* Internal gold scrollwork lines inside dark silhouettes */}
+      <path
+        d="M52 68C64 60 80 58 102 66M288 68C276 60 260 58 238 66"
+        stroke="#c69e42"
+        strokeWidth="0.9"
+      />
+
+      {/* Base Hairline */}
+      <line x1="20" y1="76" x2="320" y2="76" stroke="#b99036" strokeWidth="0.8" strokeOpacity="0.55" />
+    </svg>
+  );
+}
+
+/**
+ * Reference 3 (LE RUBIS) Style Horizontal Antique Gold Botanical Tailpiece Band
+ */
+export function GoldTailpieceBand({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 320 18" fill="none" aria-hidden="true" className={className}>
+      <rect x="8" y="2" width="304" height="14" stroke="#c69e42" strokeOpacity="0.45" strokeWidth="0.7" />
+      {Array.from({ length: 19 }).map((_, idx) => {
+        const x = 16 + idx * 16;
+        return (
+          <g key={idx}>
+            <path
+              d={`M${x} 9C${x + 4} 3 ${x + 8} 3 ${x + 12} 9C${x + 8} 15 ${x + 4} 15 ${x} 9Z`}
+              fill="#c69e42"
+              fillOpacity="0.55"
+            />
+            <circle cx={x + 6} cy="9" r="1.4" fill="#8b6921" fillOpacity="0.7" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Reference 3 (LE RUBIS) Illuminated Square Gold Floral Drop Cap Box
+ */
+export function IlluminatedDropCap({ letter }: { letter: string }) {
+  return (
+    <span
+      className="relative float-left mr-3 mt-1 inline-flex items-center justify-center w-[50px] h-[50px] border border-[#b99036] bg-[#f7f0dd] select-none shrink-0"
+      aria-hidden="true"
+    >
+      {/* Gold Botanical Scrollwork Inside Box */}
+      <svg viewBox="0 0 50 50" fill="none" className="absolute inset-0 w-full h-full">
+        <rect x="2.5" y="2.5" width="45" height="45" stroke="#c69e42" strokeWidth="0.8" />
+        <path
+          d="M8 14C16 8 34 8 42 14M8 36C16 42 34 42 42 36M14 8C8 16 8 34 14 42M36 8C42 16 42 34 36 42"
+          stroke="#c69e42"
+          strokeWidth="1.2"
+          strokeOpacity="0.6"
+        />
+        <circle cx="9" cy="9" r="2.2" fill="#c69e42" fillOpacity="0.7" />
+        <circle cx="41" cy="9" r="2.2" fill="#c69e42" fillOpacity="0.7" />
+        <circle cx="9" cy="41" r="2.2" fill="#c69e42" fillOpacity="0.7" />
+        <circle cx="41" cy="41" r="2.2" fill="#c69e42" fillOpacity="0.7" />
+      </svg>
+      <span
+        className="relative z-10 text-[26px] font-bold text-[#241c14] leading-none"
+        style={{ fontFamily: 'var(--font-body)' }}
+      >
+        {letter}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Subtle flute line-art vignette (kept from narrative motifs)
  */
 export function FluteEngravingVignette({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 180 36" fill="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 180 34" fill="none" aria-hidden="true" className={className}>
       <path
-        d="M16 18.5L164 15.5L164 20.5L16 21.5Z"
-        stroke="#3c3126"
+        d="M16 17.5L164 14.5L164 19.5L16 20.5Z"
+        stroke="#2c241b"
         strokeWidth="1"
-        fill="#3c3126"
-        fillOpacity="0.06"
+        fill="#c69e42"
+        fillOpacity="0.22"
       />
-      <path d="M32 18V21.5M148 15.8V20.8M156 15.6V20.7" stroke="#3c3126" strokeWidth="0.9" />
+      <path d="M32 17V20.5M148 14.8V19.8M156 14.6V19.7" stroke="#2c241b" strokeWidth="0.9" />
       {[68, 80, 92, 106, 118, 130].map((cx) => (
-        <circle key={cx} cx={cx} cy="18.3" r="1.45" stroke="#3c3126" strokeWidth="0.8" />
+        <circle key={cx} cx={cx} cy="17.3" r="1.4" stroke="#2c241b" strokeWidth="0.8" />
       ))}
       <path
-        d="M44 26C72 24.5 108 24.5 138 26"
-        stroke="#3c3126"
-        strokeWidth="0.6"
-        strokeOpacity="0.45"
+        d="M44 25C72 23.5 108 23.5 138 25"
+        stroke="#8b6921"
+        strokeWidth="0.7"
+        strokeOpacity="0.55"
         strokeDasharray="2 2.5"
       />
-    </svg>
-  );
-}
-
-/**
- * Quiet leaf & vine corner ornament for title pages
- */
-export function VineCornerOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 24" fill="none" aria-hidden="true" className={className}>
-      <path
-        d="M6 12C16 12 22 6 32 6C42 6 48 12 58 12"
-        stroke="#4b3e30"
-        strokeWidth="0.8"
-        strokeOpacity="0.45"
-      />
-      <path
-        d="M20 9C17 6 14 6 12 8C14 10 17 10 20 9Z"
-        stroke="#4b3e30"
-        strokeWidth="0.7"
-        strokeOpacity="0.5"
-        fill="#4b3e30"
-        fillOpacity="0.08"
-      />
-      <path
-        d="M44 9C47 6 50 6 52 8C50 10 47 10 44 9Z"
-        stroke="#4b3e30"
-        strokeWidth="0.7"
-        strokeOpacity="0.5"
-        fill="#4b3e30"
-        fillOpacity="0.08"
-      />
-      <circle cx="32" cy="6" r="1.4" fill="#4b3e30" fillOpacity="0.45" />
-    </svg>
-  );
-}
-
-/**
- * Subtle departing footprints narrative vignette
- */
-export function FootprintsVignette({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 140 28" fill="none" aria-hidden="true" className={className}>
-      <path
-        d="M8 18C34 15 62 15 92 12C108 10 122 10 132 12"
-        stroke="#4b3e30"
-        strokeWidth="0.7"
-        strokeOpacity="0.35"
-        strokeDasharray="2.5 3"
-      />
-      {[
-        { x: 24, y: 12, r: -8 },
-        { x: 42, y: 18, r: -4 },
-        { x: 60, y: 11, r: -10 },
-        { x: 78, y: 17, r: -6 },
-        { x: 96, y: 10, r: -9 },
-        { x: 114, y: 14, r: -7 },
-      ].map((fp, i) => (
-        <ellipse
-          key={i}
-          cx={fp.x}
-          cy={fp.y}
-          rx="2.3"
-          ry="1.3"
-          transform={`rotate(${fp.r} ${fp.x} ${fp.y})`}
-          fill="#4b3e30"
-          fillOpacity={0.5 - i * 0.05}
-        />
-      ))}
     </svg>
   );
 }
@@ -128,314 +337,18 @@ export function BookFleuron({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 36 24" fill="none" aria-hidden="true" className={className}>
       <path
         d="M18 4C15.5 8 12.5 10.5 7 12C12.5 13.5 15.5 16 18 20C20.5 16 23.5 13.5 29 12C23.5 10.5 20.5 8 18 4Z"
-        stroke="#4b3e30"
+        stroke="#8b6921"
         strokeWidth="0.9"
-        strokeOpacity="0.55"
-        fill="#4b3e30"
-        fillOpacity="0.08"
+        fill="#c69e42"
+        fillOpacity="0.24"
       />
-      <circle cx="18" cy="12" r="1.5" fill="#4b3e30" fillOpacity="0.55" />
+      <circle cx="18" cy="12" r="1.5" fill="#2c241b" fillOpacity="0.65" />
     </svg>
   );
 }
 
 /**
- * Classical 19th-century etching/woodcut illustration for the worn leather cover:
- * Pied Piper silhouette, dark forest trail, Hamelin gable roofs in shadow, and three trailing children.
- */
-export function CoverWoodcutEngraving({
-  inkColor = '#c7a96e',
-  className = '',
-}: {
-  inkColor?: string;
-  className?: string;
-}) {
-  return (
-    <svg viewBox="0 0 240 165" fill="none" aria-hidden="true" className={className}>
-      {/* Fine oval etching plate hairline */}
-      <rect
-        x="8"
-        y="8"
-        width="224"
-        height="149"
-        rx="2"
-        stroke={inkColor}
-        strokeOpacity="0.34"
-        strokeWidth="0.9"
-      />
-      <rect
-        x="12"
-        y="12"
-        width="216"
-        height="141"
-        stroke={inkColor}
-        strokeOpacity="0.18"
-        strokeWidth="0.6"
-      />
-
-      {/* Crescent Moon & Starry Etching Hatch Sky */}
-      <path
-        d="M182 31C177 31 173 35 173 40C173 45 177 49 182 49C179 47.5 177.5 44 177.5 40C177.5 36 179 32.5 182 31Z"
-        fill={inkColor}
-        fillOpacity="0.55"
-      />
-      <path
-        d="M24 34H88M32 41H76M140 30H208M152 38H212"
-        stroke={inkColor}
-        strokeOpacity="0.16"
-        strokeWidth="0.7"
-        strokeDasharray="3 4"
-      />
-
-      {/* Distant Hamelin Spire & Steep Gables (Left Background) */}
-      <path
-        d="M16 112L28 96L36 105L44 88L53 102L62 92L70 112"
-        stroke={inkColor}
-        strokeOpacity="0.45"
-        strokeWidth="0.9"
-        fill={inkColor}
-        fillOpacity="0.06"
-      />
-      <path d="M44 88V72L47 88" stroke={inkColor} strokeOpacity="0.5" strokeWidth="0.9" />
-
-      {/* Tall Pine Trees Framing the Dark Forest Road (Right & Mid) */}
-      {[150, 174, 198, 214].map((tx, idx) => (
-        <g key={tx} opacity={0.46 + idx * 0.08}>
-          <path
-            d={`M${tx} 118V48M${tx} 56L${tx - 11} 72M${tx} 56L${tx + 11} 72M${tx} 70L${tx - 15} 90M${tx} 70L${tx + 15} 90M${tx} 86L${tx - 18} 108M${tx} 86L${tx + 18} 108`}
-            stroke={inkColor}
-            strokeWidth="0.85"
-          />
-        </g>
-      ))}
-      <path
-        d="M18 118L222 118M22 126L218 126"
-        stroke={inkColor}
-        strokeOpacity="0.24"
-        strokeWidth="0.7"
-      />
-
-      {/* Winding Forest Path Leading Beyond Hamelin */}
-      <path
-        d="M28 148C66 135 96 124 128 118C144 115 162 114 176 118"
-        stroke={inkColor}
-        strokeOpacity="0.42"
-        strokeWidth="1"
-      />
-      <path
-        d="M66 148C94 137 118 126 140 118"
-        stroke={inkColor}
-        strokeOpacity="0.28"
-        strokeWidth="0.8"
-        strokeDasharray="3 3"
-      />
-
-      {/* Pied Piper Silhouette (Center-Right, Playing Flute) */}
-      <g>
-        {/* Hat with feather */}
-        <path
-          d="M132 58L142 54L146 61L130 62Z"
-          fill={inkColor}
-          fillOpacity="0.82"
-        />
-        <path d="M142 55C148 49 152 47 155 48" stroke={inkColor} strokeWidth="0.9" />
-        {/* Head */}
-        <circle cx="137" cy="65" r="4.2" fill={inkColor} fillOpacity="0.85" />
-        {/* Cape & Stride */}
-        <path
-          d="M134 69L122 103L133 101L136 118M138 70L144 102L142 118"
-          stroke={inkColor}
-          strokeWidth="1.2"
-          fill={inkColor}
-          fillOpacity="0.25"
-        />
-        <path
-          d="M134 70C125 82 118 92 114 100L131 99Z"
-          fill={inkColor}
-          fillOpacity="0.72"
-        />
-        {/* Flute & Floating Melody Wind Lines */}
-        <path d="M139 66L159 61" stroke={inkColor} strokeWidth="1.3" />
-        <path
-          d="M161 58C168 54 174 58 182 54M163 63C170 61 177 64 185 60"
-          stroke={inkColor}
-          strokeOpacity="0.48"
-          strokeWidth="0.8"
-          strokeDasharray="2 2.5"
-        />
-      </g>
-
-      {/* Three Trailing Children Silhouettes on the Path */}
-      {/* Child 1 (Johannes - glancing back/aside) */}
-      <g>
-        <circle cx="70" cy="109" r="3.1" fill={inkColor} fillOpacity="0.72" />
-        <path
-          d="M70 112L66 130L73 130L71 112ZM68 130L66 141M72 130L74 140"
-          stroke={inkColor}
-          strokeWidth="1"
-          fill={inkColor}
-          fillOpacity="0.6"
-        />
-      </g>
-      {/* Child 2 (Finn - striding upright) */}
-      <g>
-        <circle cx="92" cy="103" r="3" fill={inkColor} fillOpacity="0.78" />
-        <path
-          d="M92 106L89 122L95 122L93 106ZM90 122L89 133M94 122L96 133"
-          stroke={inkColor}
-          strokeWidth="0.95"
-          fill={inkColor}
-          fillOpacity="0.64"
-        />
-      </g>
-      {/* Child 3 (Theo - closest behind the piper) */}
-      <g>
-        <circle cx="112" cy="99" r="2.7" fill={inkColor} fillOpacity="0.82" />
-        <path
-          d="M112 102L109 116L115 116L113 102ZM110 116L109 125M114 116L115 125"
-          stroke={inkColor}
-          strokeWidth="0.9"
-          fill={inkColor}
-          fillOpacity="0.68"
-        />
-      </g>
-
-      {/* Foreground Woodcut Grass Hatching */}
-      <path
-        d="M20 144C40 141 62 145 84 143M152 136C174 134 196 138 218 135"
-        stroke={inkColor}
-        strokeOpacity="0.32"
-        strokeWidth="0.75"
-      />
-    </svg>
-  );
-}
-
-/**
- * Chapter I Etching Plate: Medieval Gate of Hamelin at Dusk
- */
-export function HamelinGatePlateSvg({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 260 190" fill="none" aria-hidden="true" className={className}>
-      <rect x="6" y="6" width="248" height="178" stroke="#3c3126" strokeOpacity="0.45" strokeWidth="0.9" />
-      <rect x="10" y="10" width="240" height="170" stroke="#3c3126" strokeOpacity="0.2" strokeWidth="0.6" />
-
-      {/* Dusk sky cross-hatching */}
-      {[28, 35, 42, 49, 56].map((y) => (
-        <line
-          key={y}
-          x1="22"
-          y1={y}
-          x2="238"
-          y2={y}
-          stroke="#4b3e30"
-          strokeOpacity="0.16"
-          strokeWidth="0.6"
-          strokeDasharray="6 4"
-        />
-      ))}
-
-      {/* Stone Town Wall & Steep Roofs */}
-      <path
-        d="M18 142V86L42 64L64 84V142M192 142V82L216 60L242 84V142"
-        stroke="#2f251c"
-        strokeWidth="1.05"
-        fill="#3c3126"
-        fillOpacity="0.06"
-      />
-      {/* Central Gate Arch */}
-      <path
-        d="M72 142V76H184V142"
-        stroke="#2f251c"
-        strokeWidth="1.1"
-        fill="#3c3126"
-        fillOpacity="0.08"
-      />
-      <path d="M104 142V104C104 90 115 80 128 80C141 80 152 90 152 104V142" fill="#e5d9bf" stroke="#2f251c" strokeWidth="1" />
-      {/* Gate Spire */}
-      <path d="M108 76L128 42L148 76" stroke="#2f251c" strokeWidth="1.05" fill="#3c3126" fillOpacity="0.1" />
-      <line x1="128" y1="30" x2="128" y2="42" stroke="#2f251c" strokeWidth="0.9" />
-
-      {/* Cobblestone Path Out of the Arch */}
-      <path d="M108 142C98 156 84 166 64 176M148 142C158 156 174 166 198 176" stroke="#3c3126" strokeWidth="0.9" />
-      <path
-        d="M116 146C124 145 132 145 140 146M108 156C120 155 136 155 148 156M96 167C116 166 140 166 164 167"
-        stroke="#3c3126"
-        strokeOpacity="0.35"
-        strokeWidth="0.7"
-      />
-
-      {/* Tiny Distant Procession Silhouettes Leaving Gate */}
-      {[128, 121, 114].map((cx, i) => (
-        <g key={cx}>
-          <circle cx={cx} cy={131 + i * 2} r={1.8 - i * 0.2} fill="#2f251c" fillOpacity="0.75" />
-          <line x1={cx} y1={133 + i * 2} x2={cx} y2={141} stroke="#2f251c" strokeWidth="1.1" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/**
- * Chapter II Wide Woodcut Plate: Forking Paths Beyond the Woods
- */
-export function ForestForkPlateSvg({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 320 132" fill="none" aria-hidden="true" className={className}>
-      <rect x="4" y="4" width="312" height="124" stroke="#3c3126" strokeOpacity="0.4" strokeWidth="0.85" />
-
-      {/* Left: Warm Cobbler's Cottage Chimney & Lantern */}
-      <path d="M24 98V74L44 58L64 74V98Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.07" />
-      <rect x="40" y="81" width="8" height="17" stroke="#2f251c" strokeWidth="0.8" />
-      <path d="M52 58V48H57V64" stroke="#2f251c" strokeWidth="0.85" />
-      <path d="M55 46C56 41 60 39 59 34" stroke="#4b3e30" strokeOpacity="0.45" strokeWidth="0.7" />
-
-      {/* Center: Three Diverging Paths */}
-      <path d="M160 122C158 102 150 92 126 84C98 75 74 88 54 98" stroke="#3c3126" strokeWidth="0.9" />
-      <path d="M160 122C160 98 160 76 160 54" stroke="#3c3126" strokeWidth="0.85" strokeDasharray="3 2.5" />
-      <path d="M160 122C166 102 184 92 214 86C236 82 258 84 274 92" stroke="#3c3126" strokeWidth="0.9" />
-
-      {/* Center Forest Silhouettes */}
-      {[124, 140, 178, 196].map((x) => (
-        <path
-          key={x}
-          d={`M${x} 76V40M${x} 46L${x - 8} 58M${x} 46L${x + 8} 58M${x} 58L${x - 10} 70M${x} 58L${x + 10} 70`}
-          stroke="#3c3126"
-          strokeOpacity="0.55"
-          strokeWidth="0.85"
-        />
-      ))}
-
-      {/* Right: High City Towers on a Hill */}
-      <path
-        d="M236 92V62L244 52L252 62V92M256 92V44L266 32L276 44V92M278 92V66L288 56L298 66V92"
-        stroke="#2f251c"
-        strokeWidth="0.9"
-        fill="#3c3126"
-        fillOpacity="0.08"
-      />
-      <path d="M18 108C96 102 224 102 302 108" stroke="#3c3126" strokeOpacity="0.3" strokeWidth="0.7" />
-    </svg>
-  );
-}
-
-/**
- * Chapter III Vignette: Crossroads & Wooden Flute
- */
-export function CrossroadsFluteVignette({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 180 54" fill="none" aria-hidden="true" className={className}>
-      <path d="M90 48V28M90 28C72 22 46 20 20 22M90 28C108 22 134 20 160 22" stroke="#4b3e30" strokeOpacity="0.4" strokeWidth="0.85" />
-      <path d="M36 14L144 12L144 16L36 17Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.08" />
-      {[72, 82, 92, 102, 112].map((cx) => (
-        <circle key={cx} cx={cx} cy="14.3" r="1.2" stroke="#2f251c" strokeWidth="0.75" />
-      ))}
-    </svg>
-  );
-}
-
-/**
- * Chapter IV Character Woodcut Portrait Fallbacks (distinct silhouette/etching plates)
+ * Reference 4 Left Page Style: Crisp Framed Black-and-White Woodcut Character Plates
  */
 export function CharacterWoodcutPortrait({
   characterKey = 'piper',
@@ -445,75 +358,89 @@ export function CharacterWoodcutPortrait({
   className?: string;
 }) {
   return (
-    <svg viewBox="0 0 180 230" fill="none" aria-hidden="true" className={className}>
-      <rect x="6" y="6" width="168" height="218" stroke="#3c3126" strokeOpacity="0.4" strokeWidth="0.85" />
-      <rect x="11" y="11" width="158" height="208" stroke="#3c3126" strokeOpacity="0.18" strokeWidth="0.6" />
+    <svg viewBox="0 0 240 175" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="2" width="236" height="171" fill="#f3ebd6" stroke="#261f18" strokeWidth="1.6" />
+      <rect x="6" y="6" width="228" height="163" stroke="#261f18" strokeOpacity="0.35" strokeWidth="0.7" />
 
-      {/* Background Hatching */}
-      {[34, 42, 50, 58, 66, 74].map((y) => (
+      {/* Woodcut sky hatching */}
+      {[20, 26, 32, 38, 44, 50].map((y) => (
         <line
           key={y}
-          x1="22"
+          x1="12"
           y1={y}
-          x2="158"
+          x2="228"
           y2={y}
-          stroke="#4b3e30"
-          strokeOpacity="0.14"
-          strokeWidth="0.6"
-          strokeDasharray="4 4"
+          stroke="#261f18"
+          strokeOpacity="0.16"
+          strokeWidth="0.7"
+          strokeDasharray="8 4"
         />
       ))}
 
       {characterKey === 'piper' && (
         <g>
-          {/* Feathered brimmed hat */}
-          <path d="M48 76C68 70 112 70 132 76L114 66L108 48L74 52L68 68Z" fill="#2d241b" fillOpacity="0.86" />
-          <path d="M108 50C124 38 136 34 146 36" stroke="#2d241b" strokeWidth="1.4" />
-          {/* Profile shadow & cloak */}
-          <circle cx="90" cy="92" r="16" fill="#2d241b" fillOpacity="0.82" />
-          <path d="M52 204C54 148 66 116 90 114C114 116 126 148 128 204Z" fill="#2d241b" fillOpacity="0.78" />
+          {/* Forest trees & distant Hamelin roofs */}
+          <path d="M18 148V82M18 96L30 110M18 112L32 128M218 148V76M218 92L204 108M218 110L202 126" stroke="#261f18" strokeWidth="1.2" />
+          <path d="M36 144L48 126L58 138L68 120L78 144" stroke="#261f18" strokeWidth="0.9" fill="#261f18" fillOpacity="0.08" />
+          {/* Pied Piper Playing Flute */}
+          <path d="M98 62C112 56 134 56 146 62L134 52L128 38L108 42L104 54Z" fill="#261f18" />
+          <path d="M130 40C142 30 152 27 160 29" stroke="#261f18" strokeWidth="1.3" />
+          <circle cx="120" cy="74" r="13" fill="#261f18" />
+          <path d="M88 164C92 120 102 94 120 92C138 94 148 120 152 164Z" fill="#261f18" />
           {/* Flute */}
-          <path d="M92 98L148 86L149 90L92 102Z" fill="#c7a96e" stroke="#2d241b" strokeWidth="0.9" />
-          <path d="M148 83C156 79 162 82 166 78" stroke="#4b3e30" strokeOpacity="0.45" strokeWidth="0.8" />
+          <path d="M124 78L178 68" stroke="#261f18" strokeWidth="2.5" />
+          <path d="M180 65C188 61 194 64 200 60" stroke="#261f18" strokeOpacity="0.5" strokeWidth="0.9" strokeDasharray="3 2" />
+          <path d="M14 148H226" stroke="#261f18" strokeWidth="1.1" />
         </g>
       )}
 
       {characterKey === 'johannes' && (
         <g>
-          {/* Felt cap with two tiny goose feathers */}
-          <path d="M64 82C68 64 112 64 116 82Z" fill="#3b3024" fillOpacity="0.8" />
-          <path d="M104 68C112 52 118 46 122 44M108 70C118 58 124 54 128 53" stroke="#3b3024" strokeWidth="1.2" />
-          {/* Gentle boy turning slightly aside */}
-          <circle cx="90" cy="98" r="17" stroke="#2d241b" strokeWidth="1.1" fill="#3b3024" fillOpacity="0.16" />
-          <path d="M58 204C60 156 68 124 90 124C112 124 120 156 122 204Z" fill="#3b3024" fillOpacity="0.72" />
-          {/* Cobbler's lantern beside him */}
-          <rect x="128" y="158" width="14" height="20" stroke="#2d241b" strokeWidth="1" fill="#c7a96e" fillOpacity="0.25" />
-          <path d="M126 158L135 148L144 158" stroke="#2d241b" strokeWidth="1" />
-        </g>
-      )}
-
-      {characterKey === 'finn' && (
-        <g>
-          {/* Distant towering skyline behind */}
-          <path d="M24 178V122L36 112L46 122V178M136 178V110L148 98L158 110V178" stroke="#4b3e30" strokeOpacity="0.35" strokeWidth="0.9" />
-          {/* Upright resolute figure */}
-          <circle cx="90" cy="88" r="16" fill="#2d241b" fillOpacity="0.82" />
-          <path d="M68 78C76 66 104 66 110 80" stroke="#2d241b" strokeWidth="2.5" />
-          <path d="M54 204L64 120L90 112L116 120L126 204Z" fill="#2d241b" fillOpacity="0.78" />
-          <path d="M90 114V204" stroke="#e5d9bf" strokeOpacity="0.35" strokeWidth="0.9" />
+          {/* Cobbler's lantern & warm window behind */}
+          <path d="M160 144V96L186 78L212 96V144" stroke="#261f18" strokeWidth="1.1" fill="#261f18" fillOpacity="0.07" />
+          <rect x="178" y="108" width="16" height="18" stroke="#261f18" strokeWidth="1" fill="#c69e42" fillOpacity="0.28" />
+          {/* Johannes with felt cap & two goose feathers turning gently */}
+          <path d="M96 66C100 50 132 50 136 66Z" fill="#261f18" />
+          <path d="M126 54C133 41 138 35 142 34M130 56C138 45 143 42 147 41" stroke="#261f18" strokeWidth="1.2" />
+          <circle cx="116" cy="80" r="13.5" stroke="#261f18" strokeWidth="1.2" fill="#261f18" fillOpacity="0.14" />
+          <path d="M88 164C92 122 100 98 116 98C132 98 140 122 144 164Z" fill="#261f18" fillOpacity="0.88" />
+          <path d="M14 148H226" stroke="#261f18" strokeWidth="1.1" />
         </g>
       )}
 
       {characterKey === 'theo' && (
         <g>
-          {/* Quiet young boy standing on long road */}
-          <path d="M40 204C68 178 112 178 140 204" stroke="#4b3e30" strokeOpacity="0.32" strokeWidth="0.9" />
-          <circle cx="90" cy="96" r="15.5" fill="#2d241b" fillOpacity="0.76" />
-          <path d="M74 88C80 72 102 72 106 88" fill="#2d241b" fillOpacity="0.8" />
-          <path d="M64 204C66 156 72 122 90 122C108 122 114 156 116 204Z" fill="#2d241b" fillOpacity="0.72" />
-          {/* Offered flute resting diagonally across foreground */}
-          <path d="M46 158L136 144" stroke="#c7a96e" strokeWidth="2.2" />
-          <path d="M46 158L136 144" stroke="#2d241b" strokeWidth="0.9" />
+          {/* Long empty forest trail behind Theo */}
+          <path d="M24 148C74 128 110 120 120 108C130 120 166 128 216 148" stroke="#261f18" strokeOpacity="0.45" strokeWidth="1" />
+          {[38, 56, 184, 202].map((tx) => (
+            <path key={tx} d={`M${tx} 138V86M${tx} 94L${tx - 8} 106M${tx} 94L${tx + 8} 106`} stroke="#261f18" strokeOpacity="0.45" strokeWidth="0.95" />
+          ))}
+          {/* Theo standing quietly with the offered flute */}
+          <circle cx="120" cy="78" r="12.5" fill="#261f18" fillOpacity="0.85" />
+          <path d="M106 72C111 58 129 58 134 72" fill="#261f18" />
+          <path d="M96 164C98 124 104 96 120 96C136 96 142 124 144 164Z" fill="#261f18" fillOpacity="0.84" />
+          {/* Wooden flute held gently horizontally */}
+          <path d="M78 122L162 114" stroke="#261f18" strokeWidth="2.4" />
+          <path d="M14 148H226" stroke="#261f18" strokeWidth="1.1" />
+        </g>
+      )}
+
+      {characterKey === 'finn' && (
+        <g>
+          {/* High City Towers & Battlements Behind Finn */}
+          <path
+            d="M20 148V92L34 80L48 92V148M188 148V74L204 60L220 74V148"
+            stroke="#261f18"
+            strokeWidth="1.1"
+            fill="#261f18"
+            fillOpacity="0.12"
+          />
+          {/* Upright resolute figure looking toward the horizon */}
+          <circle cx="120" cy="72" r="13" fill="#261f18" />
+          <path d="M102 64C108 53 132 53 138 64" stroke="#261f18" strokeWidth="2.4" />
+          <path d="M90 164L98 102L120 94L142 102L150 164Z" fill="#261f18" />
+          <line x1="120" y1="94" x2="120" y2="164" stroke="#f3ebd6" strokeOpacity="0.35" strokeWidth="1" />
+          <path d="M14 148H226" stroke="#261f18" strokeWidth="1.1" />
         </g>
       )}
     </svg>
@@ -521,37 +448,7 @@ export function CharacterWoodcutPortrait({
 }
 
 /**
- * Chapter V Spread 0 Left Page Plate: Old Atelier / Writing Desk
- */
-export function WorkshopAtelierPlateSvg({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 260 155" fill="none" aria-hidden="true" className={className}>
-      <rect x="6" y="6" width="248" height="143" stroke="#3c3126" strokeOpacity="0.38" strokeWidth="0.85" />
-      {/* Desk tabletop */}
-      <path d="M22 118H238M32 118L26 140M228 118L234 140" stroke="#2f251c" strokeWidth="1.05" />
-      {/* Open manuscript sketchbook */}
-      <path
-        d="M64 114L72 86C88 83 106 84 120 90C134 84 152 83 168 86L176 114C154 110 136 111 120 116C104 111 86 110 64 114Z"
-        stroke="#2f251c"
-        strokeWidth="1"
-        fill="#efe5cf"
-      />
-      <line x1="120" y1="90" x2="120" y2="116" stroke="#2f251c" strokeWidth="0.8" />
-      {/* Tiny drawn flute sketch inside open book */}
-      <line x1="130" y1="98" x2="160" y2="94" stroke="#4b3e30" strokeWidth="0.8" />
-      <path d="M78 96H110M78 102H106" stroke="#4b3e30" strokeOpacity="0.45" strokeWidth="0.7" />
-      {/* Inkwell & Quill Feather */}
-      <rect x="192" y="102" width="14" height="15" stroke="#2f251c" strokeWidth="0.95" fill="#3c3126" fillOpacity="0.2" />
-      <path d="M199 102C206 80 218 62 228 52C220 68 210 86 199 102Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.1" />
-      {/* Candle on Left */}
-      <rect x="38" y="88" width="9" height="29" stroke="#2f251c" strokeWidth="0.9" fill="#efe5cf" />
-      <path d="M42.5 88V82M42.5 72C40 76 40 80 42.5 81C45 80 45 76 42.5 72Z" stroke="#2f251c" strokeWidth="0.85" fill="#c7a96e" fillOpacity="0.55" />
-    </svg>
-  );
-}
-
-/**
- * Chapter V Individual Etching Thumbnails for Each of the 6 Production Records
+ * Reference 4 Left Page Style: Wide Crisp Woodcut Illustrations for All 6 Timeline Steps
  */
 export function TimelineWoodcutIllustration({
   kind = 'seed',
@@ -561,50 +458,45 @@ export function TimelineWoodcutIllustration({
   className?: string;
 }) {
   return (
-    <svg viewBox="0 0 120 84" fill="none" aria-hidden="true" className={className}>
-      <rect x="3" y="3" width="114" height="78" stroke="#3c3126" strokeOpacity="0.36" strokeWidth="0.8" />
+    <svg viewBox="0 0 240 100" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="2" width="236" height="96" fill="#f3ebd6" stroke="#261f18" strokeWidth="1.5" />
+      <rect x="5.5" y="5.5" width="229" height="89" stroke="#261f18" strokeOpacity="0.3" strokeWidth="0.6" />
 
       {kind === 'seed' && (
         <g>
-          {/* Open storybook & sprouting motif */}
-          <path d="M22 64L30 44C42 42 52 44 60 48C68 44 78 42 90 44L98 64C82 61 70 62 60 66C50 62 38 61 22 64Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.06" />
-          <path d="M60 48V24M60 36C52 32 48 26 51 22C55 24 58 30 60 36ZM60 32C68 28 72 22 69 18C65 20 62 26 60 32Z" stroke="#2f251c" strokeWidth="0.9" />
+          <path d="M52 78L64 52C82 48 104 50 120 56C136 50 158 48 176 52L188 78C162 74 140 75 120 80C100 75 78 74 52 78Z" stroke="#261f18" strokeWidth="1.2" fill="#261f18" fillOpacity="0.08" />
+          <path d="M120 56V24M120 40C106 34 102 26 107 20C114 23 118 32 120 40ZM120 36C134 30 138 22 133 16C126 19 122 28 120 36Z" stroke="#261f18" strokeWidth="1.1" />
+          <line x1="30" y1="84" x2="210" y2="84" stroke="#261f18" strokeOpacity="0.4" strokeWidth="0.9" />
         </g>
       )}
 
       {kind === 'script' && (
         <g>
-          {/* Rolled parchment manuscript & quill */}
-          <rect x="26" y="18" width="54" height="48" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.05" />
-          {[28, 36, 44, 52].map((y) => (
-            <line key={y} x1="34" y1={y} x2="72" y2={y} stroke="#4b3e30" strokeOpacity="0.45" strokeWidth="0.8" />
+          <rect x="52" y="18" width="108" height="64" stroke="#261f18" strokeWidth="1.1" fill="#261f18" fillOpacity="0.06" />
+          {[30, 40, 50, 60, 70].map((y) => (
+            <line key={y} x1="66" y1={y} x2="146" y2={y} stroke="#261f18" strokeOpacity="0.45" strokeWidth="0.9" />
           ))}
-          <path d="M74 56C82 38 92 24 102 16C94 30 84 44 74 56Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.16" />
+          <path d="M148 70C162 46 178 28 194 16C182 36 166 54 148 70Z" stroke="#261f18" strokeWidth="1.1" fill="#261f18" fillOpacity="0.18" />
         </g>
       )}
 
       {kind === 'visual' && (
         <g>
-          {/* Framed landscape mood sketch & ink brush */}
-          <rect x="20" y="16" width="66" height="46" stroke="#2f251c" strokeWidth="0.9" />
-          <path d="M20 52L38 36L52 46L66 30L86 52" stroke="#2f251c" strokeWidth="0.85" fill="#3c3126" fillOpacity="0.08" />
-          <circle cx="72" cy="26" r="4" stroke="#2f251c" strokeWidth="0.8" />
-          <path d="M92 64L102 22" stroke="#2f251c" strokeWidth="1.4" />
+          <rect x="34" y="15" width="136" height="68" stroke="#261f18" strokeWidth="1.1" />
+          <path d="M34 68L68 42L96 58L128 32L170 68" stroke="#261f18" strokeWidth="1.1" fill="#261f18" fillOpacity="0.12" />
+          <circle cx="144" cy="28" r="6" stroke="#261f18" strokeWidth="1" />
+          <path d="M184 78L202 20" stroke="#261f18" strokeWidth="2.1" />
+          <path d="M198 22L206 14L204 26Z" fill="#261f18" />
         </g>
       )}
 
       {kind === 'storyboard' && (
         <g>
-          {/* 4-panel storyboard grid */}
-          {[
-            { x: 18, y: 15 },
-            { x: 64, y: 15 },
-            { x: 18, y: 45 },
-            { x: 64, y: 45 },
-          ].map((p, idx) => (
-            <g key={idx}>
-              <rect x={p.x} y={p.y} width="38" height="24" stroke="#2f251c" strokeWidth="0.85" fill="#3c3126" fillOpacity="0.04" />
-              <line x1={p.x + 5} y1={p.y + 18 - idx * 2} x2={p.x + 33} y2={p.y + 12 + idx} stroke="#4b3e30" strokeOpacity="0.55" strokeWidth="0.8" />
+          {[24, 78, 132, 186].map((x, idx) => (
+            <g key={x}>
+              <rect x={x} y="22" width="38" height="54" stroke="#261f18" strokeWidth="1.05" fill="#261f18" fillOpacity="0.06" />
+              <line x1={x + 6} y1={58 - idx * 5} x2={x + 32} y2={46 + idx * 3} stroke="#261f18" strokeWidth="1" />
+              <circle cx={x + 19} cy={38} r="3.5" fill="#261f18" fillOpacity="0.7" />
             </g>
           ))}
         </g>
@@ -612,23 +504,21 @@ export function TimelineWoodcutIllustration({
 
       {kind === 'animation' && (
         <g>
-          {/* Overlapping motion frames / onion skin figure */}
-          {[36, 54, 72].map((cx, i) => (
-            <g key={cx} opacity={0.3 + i * 0.3}>
-              <circle cx={cx} cy={28} r="4.5" stroke="#2f251c" strokeWidth="0.9" />
-              <path d={`M${cx} 33L${cx - 6} 58M${cx} 33L${cx + 5} 58M${cx - 6} 44L${cx + 7} 40`} stroke="#2f251c" strokeWidth="0.9" />
+          {[58, 98, 138, 178].map((cx, i) => (
+            <g key={cx} opacity={0.28 + i * 0.24}>
+              <circle cx={cx} cy="32" r="6" stroke="#261f18" strokeWidth="1.1" />
+              <path d={`M${cx} 38L${cx - 8} 72M${cx} 38L${cx + 7} 72M${cx - 8} 52L${cx + 10} 46`} stroke="#261f18" strokeWidth="1.1" />
             </g>
           ))}
-          <path d="M22 64H98" stroke="#4b3e30" strokeOpacity="0.35" strokeWidth="0.8" />
+          <line x1="30" y1="78" x2="210" y2="78" stroke="#261f18" strokeOpacity="0.4" strokeWidth="0.9" />
         </g>
       )}
 
       {kind === 'post' && (
         <g>
-          {/* Flute acoustic waves & stitched reel/book binding */}
-          <path d="M22 36L98 32L98 37L22 40Z" stroke="#2f251c" strokeWidth="0.9" fill="#3c3126" fillOpacity="0.1" />
-          <path d="M32 52C44 44 52 60 64 52C76 44 84 60 96 52" stroke="#2f251c" strokeWidth="0.9" />
-          <path d="M28 64H92" stroke="#4b3e30" strokeOpacity="0.35" strokeWidth="0.8" />
+          <path d="M38 40L202 34L202 41L38 45Z" stroke="#261f18" strokeWidth="1.1" fill="#261f18" fillOpacity="0.14" />
+          <path d="M44 64C64 52 80 76 100 64C120 52 136 76 156 64C176 52 192 72 204 64" stroke="#261f18" strokeWidth="1.1" />
+          <line x1="30" y1="82" x2="210" y2="82" stroke="#261f18" strokeOpacity="0.35" strokeWidth="0.9" />
         </g>
       )}
     </svg>
@@ -636,19 +526,50 @@ export function TimelineWoodcutIllustration({
 }
 
 /**
- * Crimson/Ochre Wax Seal Emblem for the Final-Page Main Animation Shortcut
+ * Reference 4 Left Page Style: Woodcut Plate Frame Placeholder for Unuploaded Still Cuts
+ */
+export function StillCutWoodcutPlaceholder({
+  sceneNumber,
+  className = '',
+}: {
+  sceneNumber: string;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="0 0 240 120" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="2" width="236" height="116" fill="#f0e7d1" stroke="#261f18" strokeWidth="1.5" />
+      <rect x="6" y="6" width="228" height="108" stroke="#261f18" strokeOpacity="0.28" strokeWidth="0.6" />
+      {/* Subtle crosshatch forest horizon */}
+      <path d="M18 90C64 74 116 74 162 86C188 92 208 88 222 80" stroke="#261f18" strokeOpacity="0.38" strokeWidth="1" />
+      <path d="M18 100H222" stroke="#261f18" strokeOpacity="0.25" strokeWidth="0.8" />
+      <text
+        x="120"
+        y="60"
+        textAnchor="middle"
+        fill="#5b4a38"
+        fontSize="11"
+        fontFamily="serif"
+      >
+        장면 {sceneNumber} · 스틸컷 도판 자리
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * Crimson/Gold Wax Seal Emblem for Final Page (15면) Animation Link
  */
 export function WaxSealEmblem({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 44 44" fill="none" aria-hidden="true" className={className}>
       <path
         d="M22 3C26 3 28 5 31 5C34 5 37 8 38 11C39 14 41 16 40 20C40 24 41 26 39 29C37 32 36 35 33 37C30 39 27 40 23 40C19 40 16 41 13 38C10 36 7 35 6 31C5 28 3 25 4 21C4 17 5 14 7 11C9 8 12 6 15 5C18 4 19 3 22 3Z"
-        fill="#6e2920"
-        stroke="#491711"
+        fill="#8d2424"
+        stroke="#571313"
         strokeWidth="1"
       />
-      <circle cx="22" cy="22" r="12.5" stroke="#c89e64" strokeOpacity="0.65" strokeWidth="0.9" />
-      <path d="M18 16L29 22L18 28V16Z" fill="#e9d8b6" />
+      <circle cx="22" cy="22" r="12.5" stroke="#d4af37" strokeOpacity="0.72" strokeWidth="1" />
+      <path d="M18 16L29 22L18 28V16Z" fill="#f3e6c8" />
     </svg>
   );
 }
@@ -663,10 +584,6 @@ interface ArchivalPlateImageProps {
   fallbackNode?: React.ReactNode;
 }
 
-/**
- * Displays user-registered image if present; otherwise renders provided
- * vintage etching SVG fallback, or a clean quiet archival plate frame.
- */
 export function ArchivalPlateImage({
   src,
   alt,
@@ -689,15 +606,15 @@ export function ArchivalPlateImage({
 
     return (
       <div
-        className={`flex flex-col items-center justify-center text-center p-5 bg-[#e2d4b8]/60 border border-[#5b4b39]/25 ${className}`}
+        className={`flex flex-col items-center justify-center text-center p-4 bg-[#efe5ce] border border-[#261f18] ${className}`}
       >
-        <div className="w-full h-full border border-dashed border-[#5b4b39]/25 flex flex-col items-center justify-center p-4">
+        <div className="w-full h-full border border-dashed border-[#5b4b39]/35 flex flex-col items-center justify-center p-3">
           {variant === 'portrait' ? (
             <svg
               viewBox="0 0 64 80"
               fill="none"
               aria-hidden="true"
-              className="w-10 h-12 text-[#6b5a47]/40 mb-2"
+              className="w-9 h-11 text-[#6b5a47]/45 mb-1.5"
             >
               <circle cx="32" cy="24" r="11" stroke="currentColor" strokeWidth="1" />
               <path
@@ -707,9 +624,9 @@ export function ArchivalPlateImage({
               />
             </svg>
           ) : (
-            <div className="w-10 h-6 border border-[#6b5a47]/35 mb-2" aria-hidden="true" />
+            <div className="w-9 h-5 border border-[#6b5a47]/40 mb-1.5" aria-hidden="true" />
           )}
-          <span className="text-[11px] tracking-wide text-[#6b5a47]/80">
+          <span className="text-[11px] tracking-wide text-[#5c4c3a]">
             {emptyCaption}
           </span>
         </div>
@@ -718,7 +635,7 @@ export function ArchivalPlateImage({
   }
 
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div className={`overflow-hidden border border-[#261f18] bg-[#f0e8d4] ${className}`}>
       <img
         src={src}
         alt={alt}

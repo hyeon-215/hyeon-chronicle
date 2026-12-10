@@ -118,10 +118,10 @@ export default function App() {
   const headerChapterLinks = useMemo(
     () => [
       { label: '차례', chapterId: 'TOC' as const },
-      { label: 'I. 책머리에', chapterId: 'I' as const },
+      { label: 'I. 책머리', chapterId: 'I' as const },
       { label: 'II. 시놉시스', chapterId: 'II' as const },
       { label: 'IV. 인물들', chapterId: 'IV' as const },
-      { label: 'V. 연보', chapterId: 'V' as const },
+      { label: 'V. 제작연보', chapterId: 'V' as const },
       { label: 'VI. 장면들', chapterId: 'VI' as const },
     ],
     []
@@ -130,20 +130,20 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col study-desk-surface text-[#ede4cf]">
       {/* Restrained 3-Zone Top Bar */}
-      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 border-b border-[#c7a96e]/20 bg-[#15120f]/95 backdrop-blur-sm flex items-center justify-between gap-6">
+      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 border-b border-[#d4af37]/20 bg-[#14171c]/95 backdrop-blur-sm flex items-center justify-between gap-6">
         {/* Zone 1: Single text element book title */}
         <button
           type="button"
           onClick={() => handleChangeSpread(0)}
-          className="text-base sm:text-lg font-semibold tracking-wide text-[#dec89b] hover:text-[#ede4cf] transition-colors whitespace-nowrap shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e]"
+          className="text-base sm:text-lg font-semibold tracking-wide text-[#e0c778] hover:text-[#f0e8d4] transition-colors whitespace-nowrap shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
         >
           {codexData.meta.headerBrand}
         </button>
 
-        {/* Zone 2: Concise single-line chapter shortcuts (I-VI) */}
+        {/* Zone 2: Concise single-line chapter shortcuts */}
         <nav
           aria-label="주요 장 바로가기"
-          className="hidden md:flex items-center gap-5 text-sm text-[#c2b6a1]"
+          className="hidden md:flex items-center gap-5 text-sm text-[#c2bcb0]"
         >
           {headerChapterLinks.map((link) => {
             const target = getChapterStartSpread(spreads, link.chapterId);
@@ -153,10 +153,10 @@ export default function App() {
                 key={link.chapterId}
                 type="button"
                 onClick={() => handleChangeSpread(target.spreadIndex)}
-                className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e] ${
+                className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
                   isCurrent
-                    ? 'text-[#e8dcc2] border-[#c7a96e]'
-                    : 'border-transparent hover:text-[#ede4cf] hover:border-[#c7a96e]/40'
+                    ? 'text-[#f0e8d4] border-[#d4af37]'
+                    : 'border-transparent hover:text-[#f0e8d4] hover:border-[#d4af37]/40'
                 }`}
               >
                 {link.label}
@@ -170,10 +170,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsEditorOpen((open) => !open)}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xs border transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e] ${
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xs border transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
               isEditorOpen
-                ? 'bg-[#d7c294] text-[#15120f] border-[#d7c294] hover:bg-[#e3d2ab]'
-                : 'bg-[#332f21] text-[#ede4cf] border-[#c7a96e]/35 hover:bg-[#443f2d]'
+                ? 'bg-[#d4af37] text-[#14171c] border-[#d4af37] hover:bg-[#e1c052]'
+                : 'bg-[#2c333b] text-[#ede4cf] border-[#d4af37]/35 hover:bg-[#38404a]'
             }`}
           >
             {isEditorOpen ? (
@@ -195,7 +195,7 @@ export default function App() {
       <main className="flex-1 flex flex-col lg:flex-row min-h-0">
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           {!isLoaded ? (
-            <div className="flex-1 flex items-center justify-center py-20 text-sm text-[#b8ac98]">
+            <div className="flex-1 flex items-center justify-center py-20 text-sm text-[#b8b0a2]">
               책을 펼치는 중입니다...
             </div>
           ) : (

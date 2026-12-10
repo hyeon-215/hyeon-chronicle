@@ -80,8 +80,16 @@ export function FlipbookViewer({
   const currentSpread = spreads[clampedSpreadIndex] ?? spreads[0];
 
   const totalPrintedPages = useMemo(() => {
-    const last = spreads[spreads.length - 1];
-    return last && last.type !== 'cover' ? last.rightPage : 0;
+    let maxPage = 0;
+    for (const sp of spreads) {
+      if (sp.leftPage && sp.leftPage.pageNumber > maxPage) {
+        maxPage = sp.leftPage.pageNumber;
+      }
+      if (sp.rightPage && sp.rightPage.pageNumber > maxPage) {
+        maxPage = sp.rightPage.pageNumber;
+      }
+    }
+    return maxPage;
   }, [spreads]);
 
   const registeredStillIndices = useMemo(
@@ -123,13 +131,17 @@ export function FlipbookViewer({
     [clampedSpreadIndex, maxSpreadIndex, mobileLeaf, onChangeSpread, triggerFlipAnimation]
   );
 
+  const hasRightLeafOnCurrent =
+    Boolean(currentSpread.rightPage) &&
+    currentSpread.rightPage?.kind !== 'backCoverEndpaper';
+
   const handleNext = useCallback(() => {
     const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
     if (clampedSpreadIndex === 0) {
       goToSpread(1, 'left');
       return;
     }
-    if (!isDesktop && mobileLeaf === 'left') {
+    if (!isDesktop && mobileLeaf === 'left' && hasRightLeafOnCurrent) {
       triggerFlipAnimation('next');
       setMobileLeaf('right');
       return;
@@ -137,7 +149,14 @@ export function FlipbookViewer({
     if (clampedSpreadIndex < maxSpreadIndex) {
       goToSpread(clampedSpreadIndex + 1, 'left');
     }
-  }, [clampedSpreadIndex, goToSpread, maxSpreadIndex, mobileLeaf, triggerFlipAnimation]);
+  }, [
+    clampedSpreadIndex,
+    goToSpread,
+    hasRightLeafOnCurrent,
+    maxSpreadIndex,
+    mobileLeaf,
+    triggerFlipAnimation,
+  ]);
 
   const handlePrev = useCallback(() => {
     const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
@@ -205,9 +224,27 @@ export function FlipbookViewer({
   const outerBindingBg =
     data.meta.coverTone === 'aged-leather'
       ? 'linear-gradient(145deg, #352319 0%, #261810 60%, #190f0a 100%)'
-      : data.meta.coverTone === 'forest-green'
-        ? 'linear-gradient(145deg, #1f3327 0%, #15231b 60%, #0f1a14 100%)'
-        : 'linear-gradient(145deg, #2d2a1e 0%, #211e15 60%, #16140d 100%)';
+      : data.meta.coverTone === 'worn-olive-leather'
+        ? 'linear-gradient(145deg, #2d2a1e 0%, #211e15 60%, #16140d 100%)'
+        : 'linear-gradient(145deg, #272e36 0%, #1d2329 60%, #14181d 100%)';
+
+  const statusText = useMemo(() => {
+    if (clampedSpreadIndex === 0 || !currentSpread.leftPage) {
+      return `겉표지 · 전체 ${totalPrintedPages}면`;
+    }
+    const leftNum = currentSpread.leftPage.pageNumber;
+    const rightNum = currentSpread.rightPage?.pageNumber ?? 0;
+    if (rightNum > 0) {
+      return `${currentSpread.label} · ${leftNum}–${rightNum} / ${totalPrintedPages}면`;
+    }
+    return `${currentSpread.label} · ${leftNum} / ${totalPrintedPages}면`;
+  }, [clampedSpreadIndex, currentSpread, totalPrintedPages]);
+
+  const finaleTarget = getChapterStartSpread(spreads, 'FINALE');
+
+  const isNextDisabled =
+    clampedSpreadIndex === maxSpreadIndex &&
+    (!hasRightLeafOnCurrent || mobileLeaf === 'right');
 
   return (
     <div className="relative flex flex-col items-center justify-center w-full flex-1 px-3 sm:px-6 py-4 sm:py-5">
@@ -223,14 +260,14 @@ export function FlipbookViewer({
             type="button"
             onClick={handlePrev}
             aria-label="이전 페이지"
-            className="hidden sm:flex items-center justify-center w-9 h-14 mr-2 lg:mr-4 shrink-0 rounded-xs border border-[#c7a96e]/25 bg-[#1b1814]/85 text-[#d7cab0] hover:bg-[#27221c] hover:text-[#e7d8b8] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e]"
+            className="hidden sm:flex items-center justify-center w-9 h-14 mr-2 lg:mr-4 shrink-0 rounded-xs border border-[#d4af37]/25 bg-[#1b1f25]/85 text-[#d7cab0] hover:bg-[#262b33] hover:text-[#ede4cf] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
         )}
 
         {/* Book Shell */}
-        {currentSpread.type === 'cover' ? (
+        {clampedSpreadIndex === 0 ? (
           <div className="w-full flex justify-center book-perspective">
             <FlipbookCover
               data={data}
@@ -244,13 +281,13 @@ export function FlipbookViewer({
               maxWidth: isEditorOpen ? '880px' : '1040px',
             }}
           >
-            {/* Outer Worn Leather Hardcover Backing behind Open Pages */}
+            {/* Outer Dark Navy-Charcoal Hardcover Backing behind Open Pages */}
             <div
               className="relative rounded-sm p-2 sm:p-3 transition-all duration-300"
               style={{
                 background: outerBindingBg,
                 boxShadow:
-                  '0 24px 56px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(199, 169, 110, 0.2)',
+                  '0 24px 56px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(212, 175, 55, 0.22)',
               }}
             >
               {/* Stacked Paper Edges Left & Right */}
@@ -259,20 +296,22 @@ export function FlipbookViewer({
                 className="hidden lg:block absolute inset-y-2.5 left-1.5 w-2 rounded-l-xs"
                 style={{
                   background:
-                    'repeating-linear-gradient(to right, #c1b091 0px, #dfd2b6 1.5px, #a89677 3px)',
+                    'repeating-linear-gradient(to right, #c5b496 0px, #e3d6bc 1.5px, #ac9a7b 3px)',
                 }}
               />
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute inset-y-2.5 right-1.5 w-2 rounded-r-xs"
-                style={{
-                  background:
-                    'repeating-linear-gradient(to left, #c1b091 0px, #dfd2b6 1.5px, #a89677 3px)',
-                }}
-              />
+              {hasRightLeafOnCurrent && (
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:block absolute inset-y-2.5 right-1.5 w-2 rounded-r-xs"
+                  style={{
+                    background:
+                      'repeating-linear-gradient(to left, #c5b496 0px, #e3d6bc 1.5px, #ac9a7b 3px)',
+                  }}
+                />
+              )}
 
               {/* Open Dual-Page Spread Canvas (Zero-Scroll Generous Height) */}
-              <div className="relative mx-auto bg-[#e9dec6] rounded-xs overflow-hidden h-[600px] sm:h-[640px] lg:h-[680px] shadow-inner">
+              <div className="relative mx-auto bg-[#f0e8d4] rounded-xs overflow-hidden h-[620px] sm:h-[660px] lg:h-[700px] shadow-inner">
                 {/* Central Spine Shadow Gutter on Desktop */}
                 <div
                   aria-hidden="true"
@@ -329,7 +368,7 @@ export function FlipbookViewer({
                       className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-1/2 z-30 origin-left book-leaf-3d"
                       style={{
                         background:
-                          'linear-gradient(to right, rgba(208, 193, 165, 0.94) 0%, rgba(233, 222, 198, 0.96) 55%, rgba(198, 180, 148, 0.94) 100%)',
+                          'linear-gradient(to right, rgba(214, 199, 171, 0.94) 0%, rgba(240, 232, 212, 0.96) 55%, rgba(206, 189, 157, 0.94) 100%)',
                         boxShadow: '-8px 0 24px rgba(25, 16, 8, 0.26)',
                       }}
                     />
@@ -347,55 +386,51 @@ export function FlipbookViewer({
             onClick={handleNext}
             disabled={clampedSpreadIndex === maxSpreadIndex}
             aria-label="다음 페이지"
-            className="hidden sm:flex items-center justify-center w-9 h-14 ml-2 lg:ml-4 shrink-0 rounded-xs border border-[#c7a96e]/25 bg-[#1b1814]/85 text-[#d7cab0] hover:bg-[#27221c] hover:text-[#e7d8b8] disabled:opacity-25 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a96e]"
+            className="hidden sm:flex items-center justify-center w-9 h-14 ml-2 lg:ml-4 shrink-0 rounded-xs border border-[#d4af37]/25 bg-[#1b1f25]/85 text-[#d7cab0] hover:bg-[#262b33] hover:text-[#ede4cf] disabled:opacity-25 disabled:pointer-events-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      {/* Current Page Indicator & 6-Chapter Bookmark Strip */}
+      {/* Current Page Indicator & Book Chapter Index */}
       <div className="mt-4 flex flex-col items-center gap-2.5 w-full max-w-[1040px] px-2">
-        <div className="flex items-center justify-center gap-3 text-xs text-[#b8ac98]">
+        <div className="flex items-center justify-center gap-3 text-xs text-[#b8b0a2]">
           <button
             type="button"
             onClick={handlePrev}
             disabled={clampedSpreadIndex === 0}
-            className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-xs border border-[#c7a96e]/30 bg-[#1e1b17] text-[#e2d6be] disabled:opacity-30"
+            className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-xs border border-[#d4af37]/30 bg-[#1e232a] text-[#e2d6be] disabled:opacity-30"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             이전
           </button>
 
-          <span className="tabular-nums tracking-wide">
-            {currentSpread.type === 'cover'
-              ? `겉표지 · 전체 ${totalPrintedPages}쪽`
-              : `${currentSpread.label} · ${currentSpread.leftPage}–${currentSpread.rightPage} / ${totalPrintedPages}쪽`}
-          </span>
+          <span className="tabular-nums tracking-wide">{statusText}</span>
 
           <button
             type="button"
             onClick={handleNext}
-            disabled={clampedSpreadIndex === maxSpreadIndex && mobileLeaf === 'right'}
-            className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-xs border border-[#c7a96e]/30 bg-[#1e1b17] text-[#e2d6be] disabled:opacity-30"
+            disabled={isNextDisabled}
+            className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-xs border border-[#d4af37]/30 bg-[#1e232a] text-[#e2d6be] disabled:opacity-30"
           >
             다음
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* 6-Chapter Bookmark Strip */}
+        {/* Chapter Bookmark Strip */}
         <nav
           aria-label="책 목차 바로가기"
-          className="flex flex-wrap items-center justify-center gap-1 bg-[#1b1814]/85 border border-[#c7a96e]/20 rounded-xs p-1"
+          className="flex flex-wrap items-center justify-center gap-1 bg-[#1b1f25]/90 border border-[#d4af37]/20 rounded-xs p-1"
         >
           <button
             type="button"
             onClick={() => goToSpread(0, 'left')}
             className={`px-2.5 py-1 text-[11px] sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
-              currentSpread.chapterId === 'COVER'
-                ? 'bg-[#332f21] text-[#ede4cf]'
-                : 'text-[#bdb29f] hover:text-[#ede4cf] hover:bg-white/5'
+              clampedSpreadIndex === 0
+                ? 'bg-[#2c333b] text-[#d4af37]'
+                : 'text-[#bdb6a8] hover:text-[#ede4cf] hover:bg-white/5'
             }`}
           >
             겉표지
@@ -404,25 +439,53 @@ export function FlipbookViewer({
             type="button"
             onClick={() => goToSpread(1, 'left')}
             className={`px-2.5 py-1 text-[11px] sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
-              currentSpread.chapterId === 'TOC'
-                ? 'bg-[#332f21] text-[#ede4cf]'
-                : 'text-[#bdb29f] hover:text-[#ede4cf] hover:bg-white/5'
+              clampedSpreadIndex === 1 && mobileLeaf === 'left'
+                ? 'bg-[#2c333b] text-[#d4af37]'
+                : 'text-[#bdb6a8] hover:text-[#ede4cf] hover:bg-white/5'
             }`}
           >
             차례
           </button>
           {data.innerTitle.chapters.map((ch: TocChapterMeta) => {
             const target = getChapterStartSpread(spreads, ch.chapterId);
-            const isActive = currentSpread.chapterId === ch.chapterId;
+            const matchesLeft =
+              currentSpread.leftPage?.kind ===
+              (ch.chapterId === 'I'
+                ? 'preface'
+                : ch.chapterId === 'II'
+                  ? 'synopsis'
+                  : ch.chapterId === 'III'
+                    ? 'intent'
+                    : ch.chapterId === 'IV'
+                      ? 'character'
+                      : ch.chapterId === 'V'
+                        ? 'timeline'
+                        : 'stillCuts');
+            const matchesRight =
+              currentSpread.rightPage?.kind ===
+              (ch.chapterId === 'I'
+                ? 'preface'
+                : ch.chapterId === 'II'
+                  ? 'synopsis'
+                  : ch.chapterId === 'III'
+                    ? 'intent'
+                    : ch.chapterId === 'IV'
+                      ? 'character'
+                      : ch.chapterId === 'V'
+                        ? 'timeline'
+                        : 'stillCuts');
+            const isActive =
+              clampedSpreadIndex > 0 && (matchesLeft || matchesRight);
+
             return (
               <button
                 key={ch.chapterId}
                 type="button"
-                onClick={() => goToSpread(target.spreadIndex, 'left')}
+                onClick={() => goToSpread(target.spreadIndex, target.leaf)}
                 className={`px-2.5 py-1 text-[11px] sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-[#332f21] text-[#ede4cf]'
-                    : 'text-[#bdb29f] hover:text-[#ede4cf] hover:bg-white/5'
+                    ? 'bg-[#2c333b] text-[#d4af37]'
+                    : 'text-[#bdb6a8] hover:text-[#ede4cf] hover:bg-white/5'
                 }`}
               >
                 <span className="mr-1 opacity-75" style={{ fontFamily: 'var(--font-display)' }}>
@@ -432,6 +495,17 @@ export function FlipbookViewer({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => goToSpread(finaleTarget.spreadIndex, finaleTarget.leaf)}
+            className={`px-2.5 py-1 text-[11px] sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
+              currentSpread.leftPage?.kind === 'videoFinale'
+                ? 'bg-[#2c333b] text-[#d4af37]'
+                : 'text-[#bdb6a8] hover:text-[#ede4cf] hover:bg-white/5'
+            }`}
+          >
+            본편 영상
+          </button>
         </nav>
       </div>
 
@@ -445,13 +519,13 @@ export function FlipbookViewer({
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative w-full max-w-5xl bg-[#181512] border border-[#c7a96e]/35 rounded-xs overflow-hidden shadow-2xl"
+            className="relative w-full max-w-5xl bg-[#1a1e24] border border-[#d4af37]/35 rounded-xs overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#c7a96e]/20 text-[#e8dcc2]">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#d4af37]/20 text-[#f0e8d4]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className="text-xs tracking-widest shrink-0 tabular-nums text-[#c7a96e]"
+                  className="text-xs tracking-widest shrink-0 tabular-nums text-[#d4af37]"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {activeLightboxStill.sceneNumber}.
@@ -470,11 +544,11 @@ export function FlipbookViewer({
               </button>
             </div>
 
-            <div className="relative bg-[#0c0b09] flex items-center justify-center max-h-[70vh]">
+            <div className="relative bg-[#0c0e11] flex items-center justify-center max-h-[70vh]">
               <ArchivalPlateImage
                 src={activeLightboxStill.image}
                 alt={activeLightboxStill.title}
-                className="w-full max-h-[68vh]"
+                className="w-full max-h-[68vh] border-none"
                 imgClassName="w-full max-h-[68vh] object-contain"
               />
 
@@ -484,7 +558,7 @@ export function FlipbookViewer({
                     type="button"
                     aria-label="이전 스틸컷"
                     onClick={() => stepLightbox(-1)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/65 text-[#ede4cf] border border-[#c7a96e]/35 hover:bg-[#332f21]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/65 text-[#ede4cf] border border-[#d4af37]/35 hover:bg-[#2c333b]"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -492,7 +566,7 @@ export function FlipbookViewer({
                     type="button"
                     aria-label="다음 스틸컷"
                     onClick={() => stepLightbox(1)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/65 text-[#ede4cf] border border-[#c7a96e]/35 hover:bg-[#332f21]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/65 text-[#ede4cf] border border-[#d4af37]/35 hover:bg-[#2c333b]"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -500,11 +574,11 @@ export function FlipbookViewer({
               )}
             </div>
 
-            <div className="px-4 sm:px-6 py-3.5 border-t border-[#c7a96e]/15 flex items-center justify-between gap-4">
+            <div className="px-4 sm:px-6 py-3.5 border-t border-[#d4af37]/15 flex items-center justify-between gap-4">
               <p className="text-xs sm:text-sm text-[#cfc3ad] leading-relaxed">
                 {activeLightboxStill.description}
               </p>
-              <span className="text-xs text-[#c7a96e] tabular-nums shrink-0">
+              <span className="text-xs text-[#d4af37] tabular-nums shrink-0">
                 {registeredStillIndices.indexOf(lightboxIndex ?? -1) + 1} /{' '}
                 {registeredStillIndices.length}
               </span>
@@ -513,7 +587,7 @@ export function FlipbookViewer({
         </div>
       )}
 
-      {/* Video Screening Modal (Plays video or prompts user to link URL in Editor) */}
+      {/* Video Screening Modal */}
       {isVideoOpen && (
         <div
           role="dialog"
@@ -523,10 +597,10 @@ export function FlipbookViewer({
           onClick={() => setIsVideoOpen(false)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#181512] border border-[#c7a96e]/35 rounded-xs overflow-hidden shadow-2xl"
+            className="relative w-full max-w-4xl bg-[#1a1e24] border border-[#d4af37]/35 rounded-xs overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#c7a96e]/20 text-[#e8dcc2]">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[#d4af37]/20 text-[#f0e8d4]">
               <h3 className="text-sm sm:text-base font-medium">
                 《{data.meta.title}》 — {data.meta.externalVideoButtonLabel}
               </h3>
@@ -541,12 +615,12 @@ export function FlipbookViewer({
             </div>
 
             {!data.meta.externalVideoUrl ? (
-              <div className="p-8 sm:p-12 text-center space-y-4 bg-[#14110e]">
+              <div className="p-8 sm:p-12 text-center space-y-4 bg-[#14171c]">
                 <p className="text-sm text-[#dfd2b6] leading-relaxed">
                   아직 본편 애니메이션 영상 주소가 연결되지 않았습니다.
                 </p>
                 <p className="text-xs text-[#a59985] leading-relaxed max-w-md mx-auto">
-                  편집 모드의 ‘표지·영상’ 탭에서 YouTube, Vimeo, MP4 또는 별도 상영 페이지 주소를 입력하시면
+                  편집 모드의 ‘표지·영상’ 탭에서 YouTube, Vimeo, MP4 또는 상영 페이지 주소를 입력하시면
                   책의 마지막 장에서 바로 영상을 감상하실 수 있습니다.
                 </p>
                 <div className="pt-2">
@@ -556,7 +630,7 @@ export function FlipbookViewer({
                       setIsVideoOpen(false);
                       onOpenVideoSetup();
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/40 hover:bg-[#443f2d]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#2c333b] text-[#ede4cf] border border-[#d4af37]/40 hover:bg-[#37404a]"
                   >
                     <Link2 className="w-4 h-4" />
                     영상 링크 연결하러 가기
@@ -593,7 +667,7 @@ export function FlipbookViewer({
                         href={videoInfo.src}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#332f21] text-[#ede4cf] border border-[#c7a96e]/40 hover:bg-[#443f2d]"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium bg-[#2c333b] text-[#ede4cf] border border-[#d4af37]/40 hover:bg-[#37404a]"
                       >
                         <span>본편 상영 페이지로 이동하기</span>
                         <ArrowUpRight className="w-4 h-4" />
@@ -602,13 +676,13 @@ export function FlipbookViewer({
                   )}
                 </div>
 
-                <div className="px-5 py-3 border-t border-[#c7a96e]/15 flex items-center justify-between gap-4 text-xs text-[#b8ac98]">
+                <div className="px-5 py-3 border-t border-[#d4af37]/15 flex items-center justify-between gap-4 text-xs text-[#b8ac98]">
                   <span className="truncate">{data.meta.externalVideoNote}</span>
                   <a
                     href={data.meta.externalVideoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#c7a96e] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 text-[#d4af37] hover:underline whitespace-nowrap shrink-0"
                   >
                     <span>새 창에서 열기</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

@@ -9,7 +9,7 @@
 @layer base {
   html,
   body {
-    background-color: #15120f;
+    background-color: #141619;
     color: #241d16;
     font-family: var(--font-body);
     word-break: keep-all;
@@ -24,7 +24,8 @@
   p,
   li,
   span,
-  button {
+  button,
+  a {
     word-break: keep-all;
     overflow-wrap: break-word;
   }
@@ -32,9 +33,9 @@
 
 /* Aged Wooden Study Desk Surface */
 .study-desk-surface {
-  background-color: #161310;
+  background-color: #131518;
   background-image:
-    radial-gradient(ellipse at 50% 35%, rgba(62, 50, 38, 0.34) 0%, rgba(22, 19, 16, 0.94) 68%, #0f0d0b 100%),
+    radial-gradient(ellipse at 50% 34%, rgba(50, 56, 64, 0.34) 0%, rgba(19, 21, 24, 0.94) 68%, #0d0e11 100%),
     repeating-linear-gradient(
       90deg,
       rgba(248, 236, 210, 0.01) 0px,
@@ -44,110 +45,108 @@
     );
 }
 
-/* Genuine 19th-Century Cotton/Hanji Paper Fiber & Foxing Grain */
+/* Genuine 19th-Century Cotton/Hanji Paper Fiber & Faint Foxing Grain */
 .paper-grain-overlay {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0 0.16  0 0 0 0.085 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23fiber)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='specks'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.17  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23specks)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.36  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23fiber)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cfilter id='specks'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.44  0 0 0 0 0.31  0 0 0 0 0.17  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23specks)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
 
-/* 6 Distinct Aged Book Leaf Variations — Uneven Time-Worn Ivory & Pale Ochre */
+/* 6 Subtle Aged Cream & Ivory Paper Variants (Matched to References 2, 3, 4) */
 .aged-paper-1 {
-  background-color: #e9dec6;
+  background-color: #f0e8d4;
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(154, 118, 72, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 88% 82%, rgba(138, 102, 58, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 72% 24%, rgba(162, 128, 82, 0.08) 0%, transparent 32%),
-    radial-gradient(circle at 50% 48%, rgba(242, 234, 214, 0.62) 0%, rgba(224, 208, 177, 0.86) 76%, rgba(196, 174, 136, 0.96) 100%);
+    radial-gradient(circle at 14% 12%, rgba(164, 132, 86, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(146, 114, 70, 0.12) 0%, transparent 46%),
+    radial-gradient(circle at 50% 48%, rgba(249, 244, 231, 0.72) 0%, rgba(235, 223, 196, 0.88) 78%, rgba(212, 194, 158, 0.96) 100%);
 }
 
 .aged-paper-2 {
-  background-color: #e5d9bf;
+  background-color: #ede4ce;
   background-image:
-    radial-gradient(circle at 82% 16%, rgba(146, 110, 66, 0.15) 0%, transparent 42%),
-    radial-gradient(circle at 18% 86%, rgba(156, 120, 74, 0.13) 0%, transparent 44%),
-    radial-gradient(circle at 36% 62%, rgba(132, 98, 56, 0.07) 0%, transparent 34%),
-    radial-gradient(circle at 48% 50%, rgba(238, 229, 208, 0.6) 0%, rgba(220, 203, 171, 0.86) 74%, rgba(191, 169, 131, 0.96) 100%);
+    radial-gradient(circle at 82% 16%, rgba(154, 120, 74, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 18% 86%, rgba(160, 126, 80, 0.1) 0%, transparent 44%),
+    radial-gradient(circle at 48% 50%, rgba(247, 241, 226, 0.7) 0%, rgba(232, 219, 190, 0.88) 76%, rgba(208, 189, 152, 0.96) 100%);
 }
 
 .aged-paper-3 {
-  background-color: #ece1ca;
+  background-color: #f2ead8;
   background-image:
-    radial-gradient(circle at 76% 78%, rgba(150, 116, 72, 0.14) 0%, transparent 48%),
-    radial-gradient(circle at 12% 40%, rgba(160, 126, 80, 0.1) 0%, transparent 36%),
-    radial-gradient(circle at 52% 44%, rgba(244, 237, 219, 0.64) 0%, rgba(227, 212, 182, 0.86) 78%, rgba(199, 178, 141, 0.96) 100%);
+    radial-gradient(circle at 76% 78%, rgba(158, 124, 78, 0.11) 0%, transparent 48%),
+    radial-gradient(circle at 12% 40%, rgba(164, 132, 86, 0.08) 0%, transparent 36%),
+    radial-gradient(circle at 52% 44%, rgba(250, 245, 234, 0.74) 0%, rgba(236, 224, 198, 0.88) 78%, rgba(214, 196, 160, 0.96) 100%);
 }
 
 .aged-paper-4 {
-  background-color: #e7dcc3;
+  background-color: #eee5d0;
   background-image:
-    radial-gradient(circle at 26% 20%, rgba(142, 108, 66, 0.13) 0%, transparent 38%),
-    radial-gradient(circle at 86% 68%, rgba(152, 118, 76, 0.15) 0%, transparent 44%),
-    radial-gradient(circle at 50% 52%, rgba(240, 231, 211, 0.58) 0%, rgba(222, 206, 175, 0.87) 75%, rgba(194, 172, 134, 0.96) 100%);
+    radial-gradient(circle at 26% 20%, rgba(150, 116, 72, 0.1) 0%, transparent 38%),
+    radial-gradient(circle at 86% 68%, rgba(158, 124, 78, 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 50% 52%, rgba(248, 242, 228, 0.7) 0%, rgba(233, 220, 192, 0.88) 75%, rgba(210, 191, 154, 0.96) 100%);
 }
 
 .aged-paper-5 {
-  background-color: #eae0c8;
+  background-color: #f1e9d5;
   background-image:
-    radial-gradient(circle at 64% 14%, rgba(148, 114, 70, 0.13) 0%, transparent 40%),
-    radial-gradient(circle at 24% 78%, rgba(158, 122, 78, 0.14) 0%, transparent 46%),
-    radial-gradient(circle at 46% 48%, rgba(243, 235, 216, 0.6) 0%, rgba(225, 210, 180, 0.86) 76%, rgba(197, 175, 138, 0.96) 100%);
+    radial-gradient(circle at 64% 14%, rgba(156, 122, 76, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 24% 78%, rgba(164, 128, 82, 0.11) 0%, transparent 46%),
+    radial-gradient(circle at 46% 48%, rgba(249, 244, 230, 0.72) 0%, rgba(234, 222, 195, 0.88) 76%, rgba(211, 192, 155, 0.96) 100%);
 }
 
 .aged-paper-6 {
-  background-color: #e4d8be;
+  background-color: #ece2cb;
   background-image:
-    radial-gradient(circle at 18% 28%, rgba(146, 110, 68, 0.15) 0%, transparent 42%),
-    radial-gradient(circle at 74% 88%, rgba(136, 100, 58, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 52% 48%, rgba(237, 228, 207, 0.58) 0%, rgba(219, 202, 170, 0.87) 74%, rgba(189, 167, 129, 0.96) 100%);
+    radial-gradient(circle at 18% 28%, rgba(152, 118, 72, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 74% 88%, rgba(144, 110, 66, 0.12) 0%, transparent 46%),
+    radial-gradient(circle at 52% 48%, rgba(246, 240, 224, 0.68) 0%, rgba(230, 217, 188, 0.88) 74%, rgba(206, 187, 150, 0.96) 100%);
 }
 
 /* Deep Spine / Gutter & Weathered Outer Edge Shading */
 .page-verso-shadow {
   box-shadow:
-    inset -28px 0 42px -16px rgba(46, 32, 17, 0.28),
-    inset 14px 0 30px -16px rgba(96, 70, 40, 0.2),
-    inset 0 10px 26px -18px rgba(84, 60, 32, 0.18),
-    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.2);
+    inset -28px 0 42px -16px rgba(46, 32, 17, 0.24),
+    inset 14px 0 30px -16px rgba(96, 70, 40, 0.16),
+    inset 0 10px 26px -18px rgba(84, 60, 32, 0.14),
+    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.16);
 }
 
 .page-recto-shadow {
   box-shadow:
-    inset 28px 0 42px -16px rgba(46, 32, 17, 0.3),
-    inset -14px 0 30px -16px rgba(96, 70, 40, 0.2),
-    inset 0 10px 26px -18px rgba(84, 60, 32, 0.18),
-    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.2);
+    inset 28px 0 42px -16px rgba(46, 32, 17, 0.26),
+    inset -14px 0 30px -16px rgba(96, 70, 40, 0.16),
+    inset 0 10px 26px -18px rgba(84, 60, 32, 0.14),
+    inset 0 -10px 26px -18px rgba(84, 60, 32, 0.16);
 }
 
-/* Worn 19th-Century Leather Texture with Corner Patina & Micro-Creases */
-.worn-leather-texture {
+/* Reference 1: Worn Dark Navy-Charcoal Cloth / Bookbinding Texture (#1e242b ~ #2c333b) */
+.worn-cloth-binding-texture {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='lth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0 0.04  0 0 0 0.24 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23lth)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 18% 18%, rgba(168, 138, 92, 0.09) 0%, transparent 45%),
-    radial-gradient(ellipse at 92% 12%, rgba(154, 122, 74, 0.08) 0%, transparent 32%),
-    radial-gradient(ellipse at 90% 90%, rgba(154, 122, 74, 0.09) 0%, transparent 36%),
-    radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.42) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cloth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08  0 0 0 0 0.1  0 0 0 0 0.13  0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cloth)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(0, 0, 0, 0.028) 1px,
+      transparent 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(0, 0, 0, 0.022) 1px,
+      transparent 2px
+    ),
+    radial-gradient(ellipse at 14% 10%, rgba(196, 184, 158, 0.1) 0%, transparent 32%),
+    radial-gradient(ellipse at 92% 10%, rgba(196, 184, 158, 0.09) 0%, transparent 28%),
+    radial-gradient(ellipse at 90% 92%, rgba(196, 184, 158, 0.08) 0%, transparent 30%),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.44) 100%);
 }
 
-/* Muted Debossed Gold Leaf Foil Stamping */
-.aged-gold-stamped {
-  color: #c7a96e;
+/* Reference 1: Stamped Gold Leaf Foil (#d4af37) */
+.gold-foil-stamped {
+  color: #d4af37;
   text-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.8),
-    0 -1px 0 rgba(255, 240, 200, 0.11);
-}
-
-/* Classical Fairy-Tale Book Drop Cap */
-.book-drop-cap::first-letter {
-  font-family: var(--font-display);
-  float: left;
-  font-size: 2.65rem;
-  line-height: 0.84;
-  padding-top: 0.09em;
-  padding-right: 0.15em;
-  font-weight: 500;
-  color: #36291d;
+    0 1px 0 rgba(0, 0, 0, 0.78),
+    0 -1px 0 rgba(255, 244, 204, 0.15);
 }
 
 /* 3D Page Turn Perspective */
@@ -170,12 +169,12 @@
 }
 
 .codex-scroll::-webkit-scrollbar-thumb {
-  background: rgba(199, 169, 110, 0.28);
+  background: rgba(212, 175, 55, 0.28);
   border-radius: 2px;
 }
 
 .codex-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(199, 169, 110, 0.48);
+  background: rgba(212, 175, 55, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {
