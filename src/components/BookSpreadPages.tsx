@@ -5,6 +5,7 @@ import {
   BookPageDescriptor,
   BookSpreadDescriptor,
   getChapterStartSpread,
+  getPageTargetSpread,
 } from '../utils/bookPagination';
 import {
   ArchivalPlateImage,
@@ -48,7 +49,7 @@ const TIMELINE_KEYS: TimelineIllustrationKey[] = [
   'post',
 ];
 
-const CHAR_KEYS = ['piper', 'johannes', 'theo', 'finn'] as const;
+const CHAR_KEYS = ['piper', 'johannes', 'finn', 'theo'] as const;
 const CHAR_ORDINALS = ['첫째 인물', '둘째 인물', '셋째 인물', '넷째 인물'] as const;
 
 function getPaperClass(spreadIndex: number, side: 'left' | 'right'): string {
@@ -84,7 +85,7 @@ function PageChrome({
     <div
       className={`relative flex flex-col justify-between h-full px-6 sm:px-8 py-5 sm:py-6 ${paperClass} ${
         isLeft ? 'page-verso-shadow' : 'page-recto-shadow'
-      } text-[#241d16] overflow-hidden`}
+      } text-[#241d16] lg:overflow-hidden`}
     >
       {/* Subtle organic paper fiber grain & faint foxing */}
       <div
@@ -92,8 +93,8 @@ function PageChrome({
         className="pointer-events-none absolute inset-0 paper-grain-overlay opacity-80"
       />
 
-      {/* Main Content Area — Zero Internal Scrollbar */}
-      <div className="relative z-10 flex-1 min-h-0 overflow-hidden">
+      {/* Main Content Area — Grow on Mobile, Clean Fixed Spread Height on Desktop */}
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col lg:overflow-hidden">
         {children}
       </div>
 
@@ -123,6 +124,15 @@ export function BookSpreadPages({
       // 1면 — 차례 (Reference 2 layout + Reference 3 gold/ink vine ornament)
       case 'toc': {
         const finaleTarget = getChapterStartSpread(allSpreads, 'FINALE');
+        const characterEntries = data.charactersSection.items.map((ch, idx) => ({
+          id: ch.id,
+          name: ch.name,
+          roleLabel: ch.roleLabel,
+          target: getPageTargetSpread(
+            allSpreads,
+            (pg) => pg.kind === 'character' && pg.characterIndex === idx
+          ),
+        }));
         const tocRows = [
           ...data.innerTitle.chapters.map((ch) => {
             const target = getChapterStartSpread(allSpreads, ch.chapterId);
@@ -144,25 +154,29 @@ export function BookSpreadPages({
         ];
 
         return (
-          <div className="flex flex-col justify-between h-full px-2 sm:px-4 py-1">
-            <div>
-              <TocVineHeadpiece className="w-[240px] sm:w-[270px] h-auto mx-auto mb-3" />
+          <div className="flex flex-col h-full px-2 sm:px-4 py-1">
+            {/* Fixed Top Headpiece & Title */}
+            <div className="shrink-0">
+              <TocVineHeadpiece className="w-[215px] sm:w-[245px] h-auto mx-auto mb-2" />
 
-              <h2 className="text-center text-lg sm:text-[21px] font-semibold tracking-[0.22em] text-[#241c14] mb-4">
+              <h2 className="text-center text-lg sm:text-[20px] font-semibold tracking-[0.22em] text-[#241c14]">
                 {data.innerTitle.tocTitle}
               </h2>
+            </div>
 
-              <div className="flex justify-end pr-1 pb-1.5 text-[11px] tracking-[0.16em] text-[#6d5940]">
+            {/* Lower Balanced Body Slot */}
+            <div className="codex-lower-body-slot">
+              <div className="flex justify-end pr-1 pb-1 text-[11px] tracking-[0.16em] text-[#6d5940]">
                 <span>쪽</span>
               </div>
 
-              <ol className="space-y-1">
+              <ol className="space-y-0.5">
                 {tocRows.map((row) => (
                   <li key={row.id}>
                     <button
                       type="button"
                       onClick={() => onGoToSpread(row.target.spreadIndex, row.target.leaf)}
-                      className="group w-full flex items-baseline gap-2.5 py-1.5 px-1.5 -mx-1.5 text-left transition-colors hover:bg-[#3f3326]/6 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#b99036]"
+                      className="group w-full flex items-baseline gap-2 py-1 px-1.5 -mx-1.5 text-left transition-colors hover:bg-[#3f3326]/6 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#b99036]"
                     >
                       <span
                         className="w-7 text-right text-[13px] font-medium text-[#8b2b27] shrink-0 tabular-nums"
@@ -170,10 +184,10 @@ export function BookSpreadPages({
                       >
                         {row.numeral}
                       </span>
-                      <span className="text-[14px] sm:text-[15px] font-medium text-[#241c14] group-hover:text-[#8b2b27] transition-colors shrink-0">
+                      <span className="text-[13.5px] sm:text-[14.5px] font-medium text-[#241c14] group-hover:text-[#8b2b27] transition-colors shrink-0">
                         {row.title}
                       </span>
-                      <span className="hidden sm:inline text-[11.5px] text-[#75624c] truncate">
+                      <span className="hidden sm:inline text-[11px] text-[#75624c] truncate">
                         · {row.desc}
                       </span>
                       <span
@@ -187,12 +201,50 @@ export function BookSpreadPages({
                         {row.target.pageNumber}
                       </span>
                     </button>
+
+                    {row.id === 'IV' && characterEntries.length > 0 && (
+                      <ol className="pl-8 pr-0.5 py-0.5 space-y-0.5">
+                        {characterEntries.map((charEntry) => (
+                          <li key={charEntry.id}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onGoToSpread(
+                                  charEntry.target.spreadIndex,
+                                  charEntry.target.leaf
+                                )
+                              }
+                              className="group w-full flex items-baseline gap-1.5 py-0.5 px-1 -mx-1 text-left transition-colors hover:bg-[#3f3326]/6 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#b99036]"
+                            >
+                              <span className="text-[11.5px] sm:text-[12px] text-[#3a2e22] group-hover:text-[#8b2b27] transition-colors shrink-0">
+                                {charEntry.name}
+                              </span>
+                              {charEntry.roleLabel && (
+                                <span className="text-[10.5px] text-[#7a6448] shrink-0">
+                                  ({charEntry.roleLabel})
+                                </span>
+                              )}
+                              <span
+                                aria-hidden="true"
+                                className="flex-1 border-b border-dotted border-[#7a6448]/28 mx-1"
+                              />
+                              <span
+                                className="text-[11.5px] text-[#5c4d3c] tabular-nums shrink-0"
+                                style={{ fontFamily: 'var(--font-display)' }}
+                              >
+                                {charEntry.target.pageNumber}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                   </li>
                 ))}
               </ol>
             </div>
 
-            <div className="pt-2 space-y-1.5">
+            <div className="shrink-0 pt-2 space-y-1.5">
               <GoldTailpieceBand className="w-[220px] sm:w-[250px] h-3.5 mx-auto opacity-85" />
             </div>
           </div>
@@ -206,11 +258,12 @@ export function BookSpreadPages({
         const otherParas = data.preface.paragraphs.slice(1);
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-3 py-1">
-            <div>
+          <div className="flex flex-col h-full px-1 sm:px-3 py-1">
+            {/* Fixed Top Headpiece, Title & Subheading */}
+            <div className="shrink-0">
               <GoldBotanicalHeadpiece className="w-[235px] sm:w-[265px] h-auto mx-auto mb-2.5" />
 
-              <div className="text-center mb-4">
+              <div className="text-center">
                 <h2 className="text-lg sm:text-[21px] font-semibold tracking-[0.14em] text-[#241c14]">
                   {data.preface.title}
                 </h2>
@@ -218,7 +271,10 @@ export function BookSpreadPages({
                   {data.preface.romanNumeral}. {data.preface.subtitle}
                 </p>
               </div>
+            </div>
 
+            {/* Lower Balanced Body Slot */}
+            <div className="codex-lower-body-slot">
               <div className="space-y-3 text-[13.5px] sm:text-[14px] leading-[1.78] text-[#241d16]">
                 {firstPara && (
                   <p className="clearfix">
@@ -232,7 +288,7 @@ export function BookSpreadPages({
               </div>
             </div>
 
-            <div className="pt-3">
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[260px] h-3.5 mx-auto opacity-85" />
             </div>
           </div>
@@ -246,11 +302,12 @@ export function BookSpreadPages({
         const otherParas = data.synopsisSection.paragraphs.slice(1);
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-3 py-1">
-            <div>
+          <div className="flex flex-col h-full px-1 sm:px-3 py-1">
+            {/* Fixed Top Headpiece, Title & Subheading */}
+            <div className="shrink-0">
               <GoldBotanicalHeadpiece className="w-[230px] sm:w-[258px] h-auto mx-auto mb-2.5" />
 
-              <div className="text-center mb-3.5">
+              <div className="text-center">
                 <h2 className="text-lg sm:text-[20px] font-semibold tracking-[0.1em] text-[#241c14]">
                   {data.synopsisSection.title}
                 </h2>
@@ -258,7 +315,10 @@ export function BookSpreadPages({
                   {data.synopsisSection.romanNumeral}. {data.synopsisSection.subtitle}
                 </p>
               </div>
+            </div>
 
+            {/* Lower Balanced Body Slot (Aligned to Page 4's Starting Height) */}
+            <div className="codex-lower-body-slot codex-lower-body-slot--align-intent">
               <div className="space-y-2.5 text-[12.5px] sm:text-[13px] leading-[1.72] text-[#241d16]">
                 {firstPara && (
                   <p className="clearfix">
@@ -272,7 +332,7 @@ export function BookSpreadPages({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[260px] h-3.5 mx-auto opacity-85" />
             </div>
           </div>
@@ -286,11 +346,12 @@ export function BookSpreadPages({
         const otherParas = data.intentSection.paragraphs.slice(1);
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-3 py-1">
-            <div>
+          <div className="flex flex-col h-full px-1 sm:px-3 py-1">
+            {/* Fixed Top Headpiece, Title & Subheading */}
+            <div className="shrink-0">
               <GoldBotanicalHeadpiece className="w-[230px] sm:w-[258px] h-auto mx-auto mb-2.5" />
 
-              <div className="text-center mb-3.5">
+              <div className="text-center">
                 <h2 className="text-lg sm:text-[20px] font-semibold tracking-[0.1em] text-[#241c14]">
                   {data.intentSection.title}
                 </h2>
@@ -298,7 +359,10 @@ export function BookSpreadPages({
                   {data.intentSection.romanNumeral}. {data.intentSection.subtitle}
                 </p>
               </div>
+            </div>
 
+            {/* Lower Balanced Body Slot (Aligned to Page 3's Exact Starting Height) */}
+            <div className="codex-lower-body-slot codex-lower-body-slot--align-intent">
               <div className="space-y-2.5 text-[12.5px] sm:text-[13px] leading-[1.72] text-[#241d16]">
                 {firstPara && (
                   <p className="clearfix">
@@ -320,14 +384,14 @@ export function BookSpreadPages({
               )}
             </div>
 
-            <div className="pt-2">
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[260px] h-3.5 mx-auto opacity-85" />
             </div>
           </div>
         );
       }
 
-      // 5~8면 — 인물 소개 (Reference 4 Left Page: 상단 붉은·금빛 제목 → 중단 삽화 → 하단 인물 소개글)
+      // 5~8면 — 인물 소개 (상단 제목·부제 고정 → 중간 실루엣 + 하단 소개글 균등 여유 배치)
       case 'character': {
         const char = data.charactersSection.items[page.characterIndex];
         if (!char) {
@@ -343,41 +407,47 @@ export function BookSpreadPages({
         const ordinal = CHAR_ORDINALS[page.characterIndex] ?? `${char.orderLabel}번 인물`;
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-3 py-1">
-            <div>
-              {/* Top: Delicate Ref 3 gold rule + Ref 4 crimson rubricated title */}
-              <div className="text-center mb-3">
-                <p className="text-[10.5px] tracking-[0.18em] text-[#7a6448] mb-0.5">
-                  IV. 이야기 속 인물 · {ordinal}
-                </p>
-                <h2 className="text-[17px] sm:text-[19px] font-semibold tracking-[0.06em] text-[#9e2a2b]">
-                  {char.name}
-                  {char.roleLabel && (
-                    <span className="text-[13px] font-medium text-[#6e5a44] ml-1.5">
-                      · {char.roleLabel}
-                    </span>
-                  )}
-                </h2>
-                <p className="text-[11px] text-[#5e4d3a] mt-0.5">{char.role}</p>
-              </div>
+          <div className="flex flex-col h-full px-1 sm:px-3 py-1">
+            {/* Fixed Top: Delicate Ref 3 gold rule + Ref 4 crimson rubricated title */}
+            <div className="shrink-0 text-center">
+              <p className="text-[10.5px] tracking-[0.18em] text-[#7a6448] mb-0.5">
+                IV. 이야기 속 인물 · {ordinal}
+              </p>
+              <h2 className="text-[17px] sm:text-[19px] font-semibold tracking-[0.06em] text-[#9e2a2b]">
+                {char.name}
+                {char.roleLabel && (
+                  <span className="text-[13px] font-medium text-[#6e5a44] ml-1.5">
+                    · {char.roleLabel}
+                  </span>
+                )}
+              </h2>
+              <p className="text-[11px] text-[#5e4d3a] mt-0.5">{char.role}</p>
+            </div>
 
-              {/* Middle: Crisp Woodcut Framed Portrait (Reference 4 Left Page style) */}
-              <div className="w-full max-w-[275px] sm:max-w-[295px] mx-auto mb-3.5">
+            {/* Evenly Spaced Silhouette Image & Character Prose (Page 7 Locked to Page 8 Coordinates) */}
+            <div
+              className={`codex-character-stage ${
+                page.characterIndex === 2 ? 'codex-character-stage--match-right' : ''
+              }`}
+            >
+              <div className="w-full max-w-[275px] sm:max-w-[295px] mx-auto">
                 <ArchivalPlateImage
                   src={char.portraitImage}
                   alt={char.name}
                   variant="portrait"
+                  frameless
                   className="w-full h-[178px] sm:h-[192px]"
+                  imgClassName="w-full h-full object-contain"
                   fallbackNode={
                     <CharacterWoodcutPortrait
                       characterKey={charKey}
+                      frameless
                       className="w-full h-full"
                     />
                   }
                 />
               </div>
 
-              {/* Bottom: Character Prose */}
               <div className="space-y-2.5 text-[12.5px] sm:text-[13px] leading-[1.7] text-[#241d16]">
                 {char.paragraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
@@ -385,53 +455,63 @@ export function BookSpreadPages({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[220px] h-3 mx-auto opacity-80" />
             </div>
           </div>
         );
       }
 
-      // 9~11면 — 제작연보 (한 면당 2개 기록: [위에 그림 + 밑에 소개])
+      // 9~11면 — 제작연보 (한 면당 2개 기록: 수직 중앙 정렬 + 상하 50:50 균등 분할)
       case 'timeline': {
         const entries = data.timelineSection.entries.slice(
           page.startIndex,
           page.startIndex + page.count
         );
+        const gridClass =
+          entries.length === 2
+            ? 'book-two-slot-grid gap-3 sm:gap-4'
+            : 'book-single-slot-grid';
+        const imgHeightClass = 'h-[104px] sm:h-[118px] lg:h-[128px]';
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-2.5 py-1">
-            <div>
-              {page.showHeading ? (
-                <div className="text-center mb-2.5">
-                  <TocVineHeadpiece className="w-[165px] h-auto mx-auto mb-1" />
-                  <h2 className="text-[16px] sm:text-[18px] font-semibold tracking-[0.16em] text-[#9e2a2b]">
-                    {data.timelineSection.title}
-                  </h2>
-                </div>
-              ) : (
-                <div className="text-center mb-2 pb-1 border-b border-[#c69e42]/35">
+          <div className="flex flex-col h-full px-1 sm:px-2.5 py-1">
+            {page.showHeading ? (
+              <div className="shrink-0 text-center h-[60px] sm:h-[64px] flex flex-col justify-end mb-2">
+                <TocVineHeadpiece className="w-[152px] h-auto mx-auto mb-1" />
+                <h2 className="text-[16px] sm:text-[18px] font-semibold tracking-[0.16em] text-[#9e2a2b]">
+                  {data.timelineSection.title}
+                </h2>
+              </div>
+            ) : (
+              <div className="shrink-0 text-center h-[60px] sm:h-[64px] flex flex-col justify-end mb-2">
+                <div className="pb-1 border-b border-[#c69e42]/35">
                   <span className="text-[11px] tracking-[0.16em] text-[#9e2a2b]">
                     V. {data.timelineSection.title}
                   </span>
                 </div>
-              )}
+              </div>
+            )}
 
-              <div className="space-y-3.5">
-                {entries.map((entry, idx) => {
-                  const absIdx = page.startIndex + idx;
-                  const fallbackKey =
-                    entry.defaultIllustrationKey ??
-                    TIMELINE_KEYS[absIdx % TIMELINE_KEYS.length];
+            <div className={`flex-1 min-h-0 ${gridClass}`}>
+              {entries.map((entry, idx) => {
+                const absIdx = page.startIndex + idx;
+                const fallbackKey =
+                  entry.defaultIllustrationKey ??
+                  TIMELINE_KEYS[absIdx % TIMELINE_KEYS.length];
 
-                  return (
-                    <article key={entry.id} className="space-y-1.5">
+                return (
+                  <div
+                    key={entry.id}
+                    className="h-full min-h-0 flex flex-col justify-start pt-4 sm:pt-5 lg:pt-6"
+                  >
+                    <article className="space-y-1.5">
                       {/* Top: Woodcut / Uploaded Image */}
                       <ArchivalPlateImage
                         src={entry.image}
                         alt={entry.recordLabel}
                         variant="timeline"
-                        className="w-full h-[98px] sm:h-[108px]"
+                        className={`w-full ${imgHeightClass}`}
                         fallbackNode={
                           <TimelineWoodcutIllustration
                             kind={fallbackKey}
@@ -450,24 +530,24 @@ export function BookSpreadPages({
                             {entry.subtitle}
                           </span>
                         </div>
-                        <p className="text-[12px] leading-[1.6] text-[#241d16] mt-0.5">
+                        <p className="text-[11.5px] sm:text-[12px] leading-[1.58] text-[#241d16] mt-0.5">
                           {entry.description}
                         </p>
                       </div>
                     </article>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="pt-1.5">
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[210px] h-3 mx-auto opacity-75" />
             </div>
           </div>
         );
       }
 
-      // 12~14면 — 아카이브 스틸컷 (12면: 1·2 / 13면: 3·4 / 14면: 5, [위에 그림 + 밑에 소개])
+      // 12~14면 — 아카이브 스틸컷 (12·13면: 상하 50:50 균등 2분할 / 14면: 단일 장면 중앙 배치)
       case 'stillCuts': {
         const items = data.stillCutsSection.items.slice(
           page.startIndex,
@@ -476,35 +556,32 @@ export function BookSpreadPages({
         const isSingleStill = items.length === 1 && !page.showHeading;
 
         return (
-          <div className="flex flex-col justify-between h-full px-1 sm:px-2.5 py-1">
-            <div className={isSingleStill ? 'flex flex-col justify-center flex-1' : ''}>
-              {page.showHeading ? (
-                <div className="text-center mb-2.5">
-                  <h2 className="text-[16px] sm:text-[18px] font-semibold tracking-[0.14em] text-[#9e2a2b]">
-                    {data.stillCutsSection.title}
-                  </h2>
-                  <p className="text-[10.5px] tracking-[0.18em] text-[#6d5940]">
-                    VI. {data.stillCutsSection.subtitle}
-                  </p>
-                </div>
-              ) : (
-                <div className="text-center mb-2.5 pb-1 border-b border-[#c69e42]/35">
-                  <span className="text-[11px] tracking-[0.16em] text-[#9e2a2b]">
-                    VI. {data.stillCutsSection.title}
-                  </span>
-                </div>
-              )}
+          <div className="flex flex-col h-full px-1 sm:px-2.5 py-1">
+            {page.showHeading ? (
+              <div className="shrink-0 text-center mb-2">
+                <h2 className="text-[16px] sm:text-[18px] font-semibold tracking-[0.14em] text-[#9e2a2b]">
+                  {data.stillCutsSection.title}
+                </h2>
+                <p className="text-[10.5px] tracking-[0.18em] text-[#6d5940]">
+                  VI. {data.stillCutsSection.subtitle}
+                </p>
+              </div>
+            ) : (
+              <div className="shrink-0 text-center mb-2 pb-1 border-b border-[#c69e42]/35">
+                <span className="text-[11px] tracking-[0.16em] text-[#9e2a2b]">
+                  VI. {data.stillCutsSection.title}
+                </span>
+              </div>
+            )}
 
-              <div className={isSingleStill ? 'my-auto space-y-3' : 'space-y-4'}>
+            {isSingleStill ? (
+              <div className="flex-1 min-h-0 flex flex-col justify-center">
                 {items.map((item, idx) => {
                   const absIdx = page.startIndex + idx;
                   const hasImage = Boolean(item.image);
-                  const imgHeightClass = isSingleStill
-                    ? 'h-[210px] sm:h-[235px]'
-                    : 'h-[132px] sm:h-[146px]';
 
                   return (
-                    <article key={item.id} className="space-y-1.5">
+                    <article key={item.id} className="space-y-2.5">
                       {hasImage ? (
                         <button
                           type="button"
@@ -515,15 +592,15 @@ export function BookSpreadPages({
                           <ArchivalPlateImage
                             src={item.image}
                             alt={item.title}
-                            className={`w-full ${imgHeightClass}`}
+                            className="w-full h-[210px] sm:h-[235px]"
                           />
-                          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] bg-[#1e242b]/85 text-[#f0e8d4] border border-[#d4af37]/40 opacity-90 group-hover:opacity-100 transition-opacity">
+                          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] bg-[#2b0a0e]/88 text-[#f0e8d4] border border-[#d4af37]/40 opacity-90 group-hover:opacity-100 transition-opacity">
                             <Expand className="w-3 h-3" />
                             확대
                           </span>
                         </button>
                       ) : (
-                        <div className={`w-full ${imgHeightClass}`}>
+                        <div className="w-full h-[210px] sm:h-[235px]">
                           <StillCutWoodcutPlaceholder
                             sceneNumber={item.sceneNumber}
                             className="w-full h-full"
@@ -532,29 +609,87 @@ export function BookSpreadPages({
                       )}
 
                       <div>
-                        <h3 className="text-[13px] sm:text-[14px] font-semibold text-[#9e2a2b]">
+                        <h3 className="text-[13.5px] sm:text-[14.5px] font-semibold text-[#9e2a2b]">
                           {item.sceneNumber}. {item.title}
                         </h3>
-                        <p className="text-[12px] sm:text-[12.5px] leading-[1.62] text-[#241d16] mt-0.5">
+                        <p className="text-[12.5px] leading-[1.64] text-[#241d16] mt-0.5">
                           {item.description}
                         </p>
                       </div>
                     </article>
                   );
                 })}
-              </div>
 
-              {isSingleStill && (
                 <div className="mt-6 text-center space-y-2">
                   <FluteEngravingVignette className="w-36 h-7 mx-auto opacity-80" />
                   <p className="text-[12.5px] italic text-[#5c4d3c]">
                     {data.stillCutsSection.closingLine}
                   </p>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div
+                className={`flex-1 min-h-0 ${
+                  items.length === 2
+                    ? 'book-two-slot-grid gap-3 sm:gap-4'
+                    : 'book-single-slot-grid'
+                }`}
+              >
+                {items.map((item, idx) => {
+                  const absIdx = page.startIndex + idx;
+                  const hasImage = Boolean(item.image);
+                  const imgHeightClass = page.showHeading
+                    ? 'h-[126px] sm:h-[144px] lg:h-[156px]'
+                    : 'h-[134px] sm:h-[152px] lg:h-[164px]';
 
-            <div className="pt-1.5">
+                  return (
+                    <div
+                      key={item.id}
+                      className="h-full min-h-0 flex flex-col justify-center"
+                    >
+                      <article className="space-y-1.5">
+                        {hasImage ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLightbox(absIdx)}
+                            aria-label={`${item.sceneNumber}. ${item.title} 크게 보기`}
+                            className="group relative w-full text-left block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9e2a2b]"
+                          >
+                            <ArchivalPlateImage
+                              src={item.image}
+                              alt={item.title}
+                              className={`w-full ${imgHeightClass}`}
+                            />
+                            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] bg-[#2b0a0e]/88 text-[#f0e8d4] border border-[#d4af37]/40 opacity-90 group-hover:opacity-100 transition-opacity">
+                              <Expand className="w-3 h-3" />
+                              확대
+                            </span>
+                          </button>
+                        ) : (
+                          <div className={`w-full ${imgHeightClass}`}>
+                            <StillCutWoodcutPlaceholder
+                              sceneNumber={item.sceneNumber}
+                              className="w-full h-full"
+                            />
+                          </div>
+                        )}
+
+                        <div>
+                          <h3 className="text-[13px] sm:text-[14px] font-semibold text-[#9e2a2b]">
+                            {item.sceneNumber}. {item.title}
+                          </h3>
+                          <p className="text-[12px] sm:text-[12.5px] leading-[1.6] text-[#241d16] mt-0.5">
+                            {item.description}
+                          </p>
+                        </div>
+                      </article>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="shrink-0 pt-2">
               <GoldTailpieceBand className="w-full max-w-[210px] h-3 mx-auto opacity-75" />
             </div>
           </div>
@@ -618,8 +753,8 @@ export function BookSpreadPages({
     <div
       className="relative flex flex-col items-center justify-between h-full px-8 py-8 text-center text-[#d4af37] worn-cloth-binding-texture overflow-hidden"
       style={{
-        background: 'linear-gradient(155deg, #272d35 0%, #1e242b 55%, #161b20 100%)',
-        boxShadow: 'inset 24px 0 36px -14px rgba(0, 0, 0, 0.5)',
+        background: 'linear-gradient(155deg, #4a151b 0%, #380f14 55%, #2b0a0e 100%)',
+        boxShadow: 'inset 24px 0 36px -14px rgba(16, 4, 6, 0.52)',
       }}
     >
       <div

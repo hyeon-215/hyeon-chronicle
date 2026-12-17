@@ -8,10 +8,10 @@ import {
 } from './OrnamentalSvg';
 
 const BINDING_SURFACES: Record<CoverBindingTone, { bg: string; spine: string }> = {
-  'navy-charcoal': {
-    bg: 'linear-gradient(155deg, #2b323b 0%, #222830 50%, #191e24 100%)',
+  'vintage-burgundy': {
+    bg: 'linear-gradient(155deg, #4a151b 0%, #3b1015 48%, #2b0a0e 100%)',
     spine:
-      'linear-gradient(to right, rgba(0,0,0,0.48) 0%, rgba(255,250,235,0.06) 36%, rgba(0,0,0,0.34) 84%, rgba(0,0,0,0.12) 100%)',
+      'linear-gradient(to right, rgba(16,4,6,0.52) 0%, rgba(255,228,210,0.08) 36%, rgba(16,4,6,0.38) 84%, rgba(16,4,6,0.14) 100%)',
   },
   'worn-olive-leather': {
     bg: 'linear-gradient(156deg, #322f22 0%, #262318 48%, #1a1710 100%)',
@@ -50,13 +50,13 @@ interface FlipbookCoverProps {
 
 export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
   const binding =
-    BINDING_SURFACES[data.meta.coverTone] ?? BINDING_SURFACES['navy-charcoal'];
+    BINDING_SURFACES[data.meta.coverTone] ?? BINDING_SURFACES['vintage-burgundy'];
   const stamp = STAMP_COLORS[data.meta.foilTone] ?? STAMP_COLORS['antique-gold'];
   const hasCustomCoverImage = Boolean(data.cover.thumbnailImage);
 
   return (
     <div className="relative flex flex-col items-center justify-center w-full py-2">
-      {/* Reference 1: Worn Dark Navy-Charcoal Cloth Hardcover Book */}
+      {/* Vintage Burgundy Leather Hardcover Book with Gold Foil Stamping */}
       <div
         role="button"
         tabIndex={0}
@@ -93,8 +93,14 @@ export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
           }}
         />
 
-        {/* Worn Cloth Weave & Rubbed Edge Patina */}
+        {/* Worn Leather Weave & Rubbed Edge Patina */}
         <div className="absolute inset-0 worn-cloth-binding-texture rounded-r-lg rounded-l-xs pointer-events-none" />
+        {/* Subtle Gold Foil Outer Blind-Tooled Frame */}
+        <div
+          aria-hidden="true"
+          className="absolute top-3 bottom-3 right-3 left-9 sm:left-10 border pointer-events-none rounded-r-sm"
+          style={{ borderColor: stamp.border }}
+        />
 
         {/* Left Book Spine with Subtle Binding Ridge */}
         <div
@@ -147,7 +153,7 @@ export function FlipbookCover({ data, onOpenBook }: FlipbookCoverProps) {
           <div className="relative z-10 w-full max-w-[260px] sm:max-w-[282px] my-auto py-1">
             {hasCustomCoverImage ? (
               <div
-                className="p-1.5 border bg-[#191e24]/80"
+                className="p-1.5 border bg-[#2b0a0e]/85"
                 style={{ borderColor: stamp.ink }}
               >
                 <ArchivalPlateImage

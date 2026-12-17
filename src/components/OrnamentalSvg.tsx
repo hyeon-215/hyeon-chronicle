@@ -60,7 +60,7 @@ export function CoverWoodcutEngraving({
         ))}
       </g>
       {/* Negative-space leaf vein cuts inside canopies */}
-      <g stroke="#1e242b" strokeWidth="1.2">
+      <g stroke="#3b1015" strokeWidth="1.2">
         <path d="M38 56L48 68M54 50L56 68M68 58L58 70M182 56L172 68M166 50L164 68M152 58L162 70" />
       </g>
 
@@ -353,14 +353,20 @@ export function BookFleuron({ className = '' }: { className?: string }) {
 export function CharacterWoodcutPortrait({
   characterKey = 'piper',
   className = '',
+  frameless = false,
 }: {
   characterKey?: CharacterIllustrationKey;
   className?: string;
+  frameless?: boolean;
 }) {
   return (
     <svg viewBox="0 0 240 175" fill="none" aria-hidden="true" className={className}>
-      <rect x="2" y="2" width="236" height="171" fill="#f3ebd6" stroke="#261f18" strokeWidth="1.6" />
-      <rect x="6" y="6" width="228" height="163" stroke="#261f18" strokeOpacity="0.35" strokeWidth="0.7" />
+      {!frameless && (
+        <>
+          <rect x="2" y="2" width="236" height="171" fill="#f3ebd6" stroke="#261f18" strokeWidth="1.6" />
+          <rect x="6" y="6" width="228" height="163" stroke="#261f18" strokeOpacity="0.35" strokeWidth="0.7" />
+        </>
+      )}
 
       {/* Woodcut sky hatching */}
       {[20, 26, 32, 38, 44, 50].map((y) => (
@@ -582,6 +588,7 @@ interface ArchivalPlateImageProps {
   emptyCaption?: string;
   variant?: 'portrait' | 'still' | 'timeline';
   fallbackNode?: React.ReactNode;
+  frameless?: boolean;
 }
 
 export function ArchivalPlateImage({
@@ -592,6 +599,7 @@ export function ArchivalPlateImage({
   emptyCaption = '도판 자리',
   variant = 'still',
   fallbackNode,
+  frameless = false,
 }: ArchivalPlateImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -606,9 +614,17 @@ export function ArchivalPlateImage({
 
     return (
       <div
-        className={`flex flex-col items-center justify-center text-center p-4 bg-[#efe5ce] border border-[#261f18] ${className}`}
+        className={`flex flex-col items-center justify-center text-center p-4 ${
+          frameless
+            ? 'bg-transparent border-0 outline-none shadow-none'
+            : 'bg-[#efe5ce] border border-[#261f18]'
+        } ${className}`}
       >
-        <div className="w-full h-full border border-dashed border-[#5b4b39]/35 flex flex-col items-center justify-center p-3">
+        <div
+          className={`w-full h-full flex flex-col items-center justify-center p-3 ${
+            frameless ? '' : 'border border-dashed border-[#5b4b39]/35'
+          }`}
+        >
           {variant === 'portrait' ? (
             <svg
               viewBox="0 0 64 80"
@@ -635,7 +651,13 @@ export function ArchivalPlateImage({
   }
 
   return (
-    <div className={`overflow-hidden border border-[#261f18] bg-[#f0e8d4] ${className}`}>
+    <div
+      className={`overflow-hidden ${
+        frameless
+          ? 'border-0 outline-none shadow-none bg-transparent'
+          : 'border border-[#261f18] bg-[#f0e8d4]'
+      } ${className}`}
+    >
       <img
         src={src}
         alt={alt}

@@ -77,8 +77,8 @@ export async function loadCodexFromLocal(): Promise<CodexBookData> {
 }
 
 /**
- * Upgrade stored v1–v5 codex data cleanly to v6 (15-page reference edition):
- * - Adopts condensed single-page texts, navy-charcoal cover, and Piper/Johannes/Theo/Finn order
+ * Upgrade stored v1–v6 codex data cleanly to v7 (15-page reference edition):
+ * - Adopts vintage burgundy leather cover and Piper/Johannes/Finn/Theo character order
  * - Preserves all user-uploaded portraits, cover image, timeline images, still cuts, and externalVideoUrl
  */
 function migrateFromPreviousVersion(
@@ -307,11 +307,21 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
     };
   });
 
+  const rawCoverTone = partial.meta?.coverTone as string | undefined;
+  const normalizedCoverTone =
+    !rawCoverTone || rawCoverTone === 'navy-charcoal'
+      ? DEFAULT_CODEX_DATA.meta.coverTone
+      : (rawCoverTone as CodexBookData['meta']['coverTone']);
+
   return {
     ...DEFAULT_CODEX_DATA,
     ...partial,
     version: DEFAULT_CODEX_DATA.version,
-    meta: { ...DEFAULT_CODEX_DATA.meta, ...(partial.meta ?? {}) },
+    meta: {
+      ...DEFAULT_CODEX_DATA.meta,
+      ...(partial.meta ?? {}),
+      coverTone: normalizedCoverTone,
+    },
     cover: { ...DEFAULT_CODEX_DATA.cover, ...(partial.cover ?? {}) },
     innerTitle: {
       ...DEFAULT_CODEX_DATA.innerTitle,

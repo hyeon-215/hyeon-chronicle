@@ -1,7 +1,7 @@
 import { CodexBookData } from '../types/codex';
 
 export const DEFAULT_CODEX_DATA: CodexBookData = {
-  version: 6,
+  version: 7,
   updatedAt: new Date().toISOString(),
   meta: {
     headerBrand: '하멜른 너머의 연대기',
@@ -12,7 +12,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
     externalVideoUrl: '',
     externalVideoButtonLabel: '본편 애니메이션 감상하기',
     externalVideoNote: '책의 마지막 장에서 본편 애니메이션으로 이어집니다.',
-    coverTone: 'navy-charcoal',
+    coverTone: 'vintage-burgundy',
     foilTone: 'antique-gold',
   },
   cover: {
@@ -49,7 +49,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         chapterId: 'IV',
         romanNumeral: 'IV',
         title: '이야기 속 인물들',
-        shortDesc: '사나이 · 요하네스 · 테오 · 핀',
+        shortDesc: '사나이 · 요하네스 · 핀 · 테오',
         targetPage: 5,
       },
       {
@@ -132,21 +132,8 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         defaultIllustrationKey: 'johannes',
       },
       {
-        id: 'char-theo',
-        orderLabel: '3',
-        name: '테오',
-        roleLabel: '아이 3',
-        role: '끝까지 사나이의 곁을 지키는 아이',
-        paragraphs: [
-          '긴 여정 동안 사나이의 곁을 떠나지 않고 따라가는 아이입니다. 다른 아이들이 저마다의 길을 선택하는 동안에도 계속해서 사나이와 함께 걷습니다.',
-          '여정의 마지막에 사나이는 테오에게 피리를 건넵니다. 이제 피리를 이어받은 테오 앞에 새로운 길이 놓입니다. 그가 어떤 선택을 할지는 아직 정해져 있지 않습니다.',
-        ],
-        portraitImage: '',
-        defaultIllustrationKey: 'theo',
-      },
-      {
         id: 'char-finn',
-        orderLabel: '4',
+        orderLabel: '3',
         name: '핀',
         roleLabel: '아이 2',
         role: '자신만의 낙원을 세우려는 아이',
@@ -156,6 +143,19 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         ],
         portraitImage: '',
         defaultIllustrationKey: 'finn',
+      },
+      {
+        id: 'char-theo',
+        orderLabel: '4',
+        name: '테오',
+        roleLabel: '아이 3',
+        role: '끝까지 사나이의 곁을 지키는 아이',
+        paragraphs: [
+          '긴 여정 동안 사나이의 곁을 떠나지 않고 따라가는 아이입니다. 다른 아이들이 저마다의 길을 선택하는 동안에도 계속해서 사나이와 함께 걷습니다.',
+          '여정의 마지막에 사나이는 테오에게 피리를 건넵니다. 이제 피리를 이어받은 테오 앞에 새로운 길이 놓입니다. 그가 어떤 선택을 할지는 아직 정해져 있지 않습니다.',
+        ],
+        portraitImage: '',
+        defaultIllustrationKey: 'theo',
       },
     ],
   },

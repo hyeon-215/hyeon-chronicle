@@ -226,7 +226,7 @@ export function FlipbookViewer({
       ? 'linear-gradient(145deg, #352319 0%, #261810 60%, #190f0a 100%)'
       : data.meta.coverTone === 'worn-olive-leather'
         ? 'linear-gradient(145deg, #2d2a1e 0%, #211e15 60%, #16140d 100%)'
-        : 'linear-gradient(145deg, #272e36 0%, #1d2329 60%, #14181d 100%)';
+        : 'linear-gradient(145deg, #4a151b 0%, #380f14 60%, #2b0a0e 100%)';
 
   const statusText = useMemo(() => {
     if (clampedSpreadIndex === 0 || !currentSpread.leftPage) {
@@ -310,8 +310,8 @@ export function FlipbookViewer({
                 />
               )}
 
-              {/* Open Dual-Page Spread Canvas (Zero-Scroll Generous Height) */}
-              <div className="relative mx-auto bg-[#f0e8d4] rounded-xs overflow-hidden h-[620px] sm:h-[660px] lg:h-[700px] shadow-inner">
+              {/* Open Dual-Page Spread Canvas (Generous Height, Zero Clipping) */}
+              <div className="relative mx-auto bg-[#f0e8d4] rounded-xs overflow-hidden min-h-[640px] sm:min-h-[680px] lg:h-[720px] shadow-inner">
                 {/* Central Spine Shadow Gutter on Desktop */}
                 <div
                   aria-hidden="true"

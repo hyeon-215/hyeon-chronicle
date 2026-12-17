@@ -119,26 +119,88 @@
     inset 0 -10px 26px -18px rgba(84, 60, 32, 0.16);
 }
 
-/* Reference 1: Worn Dark Navy-Charcoal Cloth / Bookbinding Texture (#1e242b ~ #2c333b) */
+/* Vintage Burgundy / Wine Hardcover Leather Binding Texture (#4a151b ~ #2b0a0e) */
 .worn-cloth-binding-texture {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cloth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08  0 0 0 0 0.1  0 0 0 0 0.13  0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cloth)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='leather'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.14  0 0 0 0 0.03  0 0 0 0 0.04  0 0 0 0.34 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23leather)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(
       0deg,
-      rgba(255, 255, 255, 0.018) 0px,
-      rgba(0, 0, 0, 0.028) 1px,
+      rgba(255, 224, 210, 0.015) 0px,
+      rgba(20, 4, 6, 0.035) 1px,
       transparent 2px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.014) 0px,
-      rgba(0, 0, 0, 0.022) 1px,
+      rgba(255, 224, 210, 0.012) 0px,
+      rgba(20, 4, 6, 0.025) 1px,
       transparent 2px
     ),
-    radial-gradient(ellipse at 14% 10%, rgba(196, 184, 158, 0.1) 0%, transparent 32%),
-    radial-gradient(ellipse at 92% 10%, rgba(196, 184, 158, 0.09) 0%, transparent 28%),
-    radial-gradient(ellipse at 90% 92%, rgba(196, 184, 158, 0.08) 0%, transparent 30%),
-    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.44) 100%);
+    radial-gradient(ellipse at 14% 10%, rgba(224, 178, 152, 0.12) 0%, transparent 34%),
+    radial-gradient(ellipse at 92% 10%, rgba(224, 178, 152, 0.1) 0%, transparent 30%),
+    radial-gradient(ellipse at 90% 92%, rgba(224, 178, 152, 0.09) 0%, transparent 32%),
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(18, 4, 6, 0.5) 100%);
+}
+
+/* Equal 50/50 Vertical Split Grid for Timeline & Still-Cut Pages (Pages 9–13) */
+.book-two-slot-grid {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-content: center;
+}
+
+.book-single-slot-grid {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-content: center;
+}
+
+/* Pages 1–4: Keep title/subheading anchored at top while pushing body downward with balanced bottom breathing room */
+.codex-lower-body-slot {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+.codex-lower-body-slot--compact {
+  padding-top: 16px;
+  padding-bottom: 4px;
+}
+
+.codex-lower-body-slot--align-intent {
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+@media (min-width: 1024px) {
+  .codex-lower-body-slot--align-intent {
+    justify-content: flex-start;
+    padding-top: 73px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Pages 5–8: Keep character header fixed at top and evenly space silhouette image and body text */
+.codex-character-stage {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+@media (min-width: 1024px) {
+  .codex-character-stage--match-right {
+    justify-content: flex-start;
+    padding-top: 81px;
+    gap: 69px;
+    padding-bottom: 4px;
+  }
 }
 
 /* Reference 1: Stamped Gold Leaf Foil (#d4af37) */

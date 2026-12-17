@@ -445,7 +445,7 @@ export function CodexEditorDrawer({
                   }
                   className="w-full px-2.5 py-2 text-xs rounded-xs bg-[#14171c] border border-[#d4af37]/25 text-[#ede4cf]"
                 >
-                  <option value="navy-charcoal">네이비·차콜 천 양장</option>
+                  <option value="vintage-burgundy">빈티지 버건디 가죽</option>
                   <option value="worn-olive-leather">낡은 올리브 브라운 가죽</option>
                   <option value="aged-leather">오래된 암갈색 가죽</option>
                 </select>

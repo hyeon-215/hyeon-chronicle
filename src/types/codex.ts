@@ -1,7 +1,7 @@
-export type CoverBindingTone = 'navy-charcoal' | 'worn-olive-leather' | 'aged-leather';
+export type CoverBindingTone = 'vintage-burgundy' | 'worn-olive-leather' | 'aged-leather';
 export type FoilTone = 'antique-gold' | 'muted-brass' | 'warm-ochre';
 
-export type CharacterIllustrationKey = 'piper' | 'johannes' | 'theo' | 'finn';
+export type CharacterIllustrationKey = 'piper' | 'johannes' | 'finn' | 'theo';
 export type TimelineIllustrationKey = 'seed' | 'script' | 'visual' | 'storyboard' | 'animation' | 'post';
 
 export interface CharacterItem {
