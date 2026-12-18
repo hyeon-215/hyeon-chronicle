@@ -1,7 +1,7 @@
 import { CodexBookData } from '../types/codex';
 
 export const DEFAULT_CODEX_DATA: CodexBookData = {
-  version: 7,
+  version: 11,
   updatedAt: new Date().toISOString(),
   meta: {
     headerBrand: '하멜른 너머의 연대기',
@@ -9,7 +9,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
     coverSubtitle: '피리 부는 사나이, 그 이후의 기록',
     year: '2026',
     studioImprint: '하멜른 너머의 연대기',
-    externalVideoUrl: '',
+    externalVideoUrl: 'https://youtu.be/AqKR7D5k9NQ',
     externalVideoButtonLabel: '본편 애니메이션 감상하기',
     externalVideoNote: '책의 마지막 장에서 본편 애니메이션으로 이어집니다.',
     coverTone: 'vintage-burgundy',
@@ -18,7 +18,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
   cover: {
     thumbnailImage: '',
     topInscription: '옛 동화의 마지막 장에서 이어지는 이야기',
-    bottomMark: '2026',
+    bottomMark: '잔혹동화팀',
   },
   innerTitle: {
     tocTitle: '차례',
@@ -115,7 +115,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '하멜른에 나타나 피리 소리로 아이들을 이끌고 떠난 수수께끼의 사나이입니다. 어른들에게는 그저 악사로 불리지만, 아이들은 그의 피리 소리에 이끌려 그가 약속한 낙원을 향해 걸어갑니다.',
           '그는 길을 보여주지만 그 끝에 무엇이 기다리는지는 알려주지 않습니다. 오랜 여정의 끝에서 테오에게 피리를 건네며 다시 한번 선택의 순간을 남깁니다.',
         ],
-        portraitImage: '',
+        portraitImage: '/images/char-piper.png',
         defaultIllustrationKey: 'piper',
       },
       {
@@ -128,7 +128,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '행렬의 맨 앞에서 걷던 아이입니다. 사나이가 약속한 낙원을 향해 가던 중 자신이 잃어버리고 있는 것들을 깨닫고, 결국 다른 아이들과 헤어져 자신의 길을 선택합니다.',
           '낯선 곳에서 구두 수선공의 도움을 받은 뒤, 자신이 받았던 친절을 다른 이들에게 돌려주며 살아갑니다. 남들이 정해 놓은 길보다 자신이 살아갈 자리를 찾은 인물입니다.',
         ],
-        portraitImage: '',
+        portraitImage: '/images/char-johannes.png',
         defaultIllustrationKey: 'johannes',
       },
       {
@@ -141,7 +141,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '사나이의 힘과 그를 따르는 사람들의 모습을 동경하던 아이입니다. 사나이처럼 강한 존재가 되고 싶었던 핀은 여정이 이어질수록 그가 보여주던 모습과 현실 사이의 차이를 마주합니다.',
           '결국 사나이를 떠나 자신만의 낙원을 만들기로 결심합니다. 오랜 경쟁 끝에 높은 자리에 오르지만, 모든 것을 손에 넣은 뒤에도 그의 시선은 어딘가를 향하고 있습니다.',
         ],
-        portraitImage: '',
+        portraitImage: '/images/char-finn.png',
         defaultIllustrationKey: 'finn',
       },
       {
@@ -154,7 +154,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
           '긴 여정 동안 사나이의 곁을 떠나지 않고 따라가는 아이입니다. 다른 아이들이 저마다의 길을 선택하는 동안에도 계속해서 사나이와 함께 걷습니다.',
           '여정의 마지막에 사나이는 테오에게 피리를 건넵니다. 이제 피리를 이어받은 테오 앞에 새로운 길이 놓입니다. 그가 어떤 선택을 할지는 아직 정해져 있지 않습니다.',
         ],
-        portraitImage: '',
+        portraitImage: '/images/char-theo.png',
         defaultIllustrationKey: 'theo',
       },
     ],
@@ -170,7 +170,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '기획과 모티브 발굴',
         description:
           '오래된 동화 《피리 부는 사나이》에서 출발해, 사나이를 따라 떠난 아이들이 모두 같은 곳에 도착하지는 않았을 것이라는 생각으로 작품을 구상했습니다.',
-        image: '',
+        image: '/images/timeline-1-seed.png',
         defaultIllustrationKey: 'seed',
       },
       {
@@ -179,7 +179,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '시나리오 집필',
         description:
           '요하네스, 테오, 핀 세 아이가 여정에서 각기 다른 선택을 내리도록 서사를 짜며, 서로 다른 삶을 살아가는 인물을 통해 주제를 구체화했습니다.',
-        image: '',
+        image: '/images/timeline-2-script.png',
         defaultIllustrationKey: 'script',
       },
       {
@@ -188,7 +188,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '미술 설정과 비주얼 개발',
         description:
           '인물과 배경, 색채와 화면의 분위기를 정립하는 단계입니다. 오래된 동화책을 펼친 듯한 질감과 실루엣으로 작품의 결을 빚어냅니다.',
-        image: '',
+        image: '/images/timeline-3-visual.png',
         defaultIllustrationKey: 'visual',
       },
       {
@@ -197,7 +197,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '콘티 및 애니메틱 제작',
         description:
           '시나리오를 실제 화면으로 옮기기 위해 구도와 움직임, 카메라 시선을 설계하고 장면 사이의 연결과 전체적인 호흡을 다듬습니다.',
-        image: '',
+        image: '/images/timeline-4-storyboard.png',
         defaultIllustrationKey: 'storyboard',
       },
       {
@@ -206,7 +206,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '애니메이션 제작',
         description:
           '콘티를 바탕으로 인물과 배경에 움직임을 더합니다. 긴 행렬과 요하네스의 이탈, 핀의 상승과 마지막 선택까지 각 장면의 움직임을 구현합니다.',
-        image: '',
+        image: '/images/timeline-5-animation.png',
         defaultIllustrationKey: 'animation',
       },
       {
@@ -215,7 +215,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         subtitle: '편집 및 후반 작업',
         description:
           '장면을 하나로 잇고 음악과 효과음, 대사를 더해 흐름을 완성합니다. 피리 소리와 발걸음, 책장 넘기는 소리까지 더해 마지막 장면으로 잇습니다.',
-        image: '',
+        image: '/images/timeline-6-post.jpg',
         defaultIllustrationKey: 'post',
       },
     ],
@@ -231,7 +231,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         title: '길의 시작',
         description:
           '피리 소리를 따라 걷는 아이들. 그들의 앞에는 아직 끝을 알 수 없는 길이 펼쳐져 있습니다.',
-        image: '',
+        image: '/images/still-1.jpg',
       },
       {
         id: 'still-2',
@@ -239,7 +239,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         title: '길에서 벗어난 아이',
         description:
           '모두가 같은 방향으로 걸어가는 가운데, 요하네스는 처음으로 자신의 발걸음을 멈춥니다.',
-        image: '',
+        image: '/images/still-2.jpg',
       },
       {
         id: 'still-3',
@@ -247,7 +247,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         title: '서로 다른 길',
         description:
           '같은 여정에서 출발한 아이들은 저마다 다른 선택을 하고, 서로 다른 삶으로 나아갑니다.',
-        image: '',
+        image: '/images/still-3.jpg',
       },
       {
         id: 'still-4',
@@ -255,7 +255,7 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         title: '높은 곳에 선 아이',
         description:
           '사람들의 위에 올라선 핀. 그가 바라보는 도시에는 수많은 불빛이 가득합니다.',
-        image: '',
+        image: '/images/still-4.jpg',
       },
       {
         id: 'still-5',
@@ -263,9 +263,9 @@ export const DEFAULT_CODEX_DATA: CodexBookData = {
         title: '마지막 선택',
         description:
           '오랜 여정 끝에 사나이는 걸음을 멈추고 테오에게 피리를 건넵니다.',
-        image: '',
+        image: '/images/still-5.jpg',
       },
     ],
-    closingLine: '그리고 이야기는 아직 끝나지 않았습니다.',
+    closingLine: '펴낸이 구성호, 김규리, 김나윤, 심현수',
   },
 };

@@ -15,8 +15,9 @@ const OLD_STARCLOCK_ASSETS = [
   'still_library_alchemy_',
 ];
 
-function isLegacySampleImage(url?: string): boolean {
-  if (!url) return true;
+function isUnusableStoredImage(url?: string): boolean {
+  if (!url || !url.trim()) return true;
+  if (url.startsWith('blob:')) return true;
   return OLD_STARCLOCK_ASSETS.some((prefix) => url.includes(prefix));
 }
 
@@ -77,16 +78,17 @@ export async function loadCodexFromLocal(): Promise<CodexBookData> {
 }
 
 /**
- * Upgrade stored v1–v6 codex data cleanly to v7 (15-page reference edition):
- * - Adopts vintage burgundy leather cover and Piper/Johannes/Finn/Theo character order
- * - Preserves all user-uploaded portraits, cover image, timeline images, still cuts, and externalVideoUrl
+ * Upgrade stored v1–v10 codex data cleanly to v11 (15-page edition with bundled static /images/... assets, YouTube URL, and updated imprint/closing text):
+ * - Adopts vintage burgundy leather cover, Piper/Johannes/Finn/Theo character order, and bundled /images/... assets
+ * - Rejects empty strings, legacy starclock paths, and temporary blob: URLs so bundled static images always load
+ * - Preserves non-empty externalVideoUrl and falls back to the published YouTube URL when stale/empty
  */
 function migrateFromPreviousVersion(
   oldData: Partial<CodexBookData> & Record<string, unknown>
 ): CodexBookData {
   const next = structuredClone(DEFAULT_CODEX_DATA);
 
-  const oldVideo = oldData.meta?.externalVideoUrl;
+  const oldVideo = oldData.meta?.externalVideoUrl?.trim();
   if (oldVideo && oldVideo !== 'https://vimeo.com/') {
     next.meta.externalVideoUrl = oldVideo;
   }
@@ -95,7 +97,7 @@ function migrateFromPreviousVersion(
   }
 
   const oldCoverImg = oldData.cover?.thumbnailImage;
-  if (oldCoverImg && !isLegacySampleImage(oldCoverImg)) {
+  if (oldCoverImg && !isUnusableStoredImage(oldCoverImg)) {
     next.cover.thumbnailImage = oldCoverImg;
   }
 
@@ -106,10 +108,11 @@ function migrateFromPreviousVersion(
   )?.items;
   if (Array.isArray(oldChars)) {
     next.charactersSection.items = next.charactersSection.items.map((char) => {
+      if (char.portraitImage) return char;
       const matched = oldChars.find(
         (c) => c.name && (c.name.includes(char.name) || char.name.includes(c.name))
       );
-      if (matched?.portraitImage && !isLegacySampleImage(matched.portraitImage)) {
+      if (matched?.portraitImage && !isUnusableStoredImage(matched.portraitImage)) {
         return { ...char, portraitImage: matched.portraitImage };
       }
       return char;
@@ -129,9 +132,10 @@ function migrateFromPreviousVersion(
   )?.entries;
   if (Array.isArray(oldTimeline)) {
     next.timelineSection.entries = next.timelineSection.entries.map((entry, idx) => {
+      if (entry.image) return entry;
       const oldEntry = oldTimeline.find((t) => t.id === entry.id) ?? oldTimeline[idx];
       const candidate = oldEntry?.image || oldEntry?.thumbnailImage || '';
-      if (candidate && !isLegacySampleImage(candidate)) {
+      if (candidate && !isUnusableStoredImage(candidate)) {
         return { ...entry, image: candidate };
       }
       return entry;
@@ -143,8 +147,9 @@ function migrateFromPreviousVersion(
   )?.items;
   if (Array.isArray(oldStills)) {
     next.stillCutsSection.items = next.stillCutsSection.items.map((still, idx) => {
+      if (still.image) return still;
       const candidate = oldStills[idx]?.image;
-      if (candidate && !isLegacySampleImage(candidate)) {
+      if (candidate && !isUnusableStoredImage(candidate)) {
         return { ...still, image: candidate };
       }
       return still;
@@ -296,12 +301,16 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
 
   const normalizedEntries: TimelineEntry[] = rawEntries.map((e, idx) => {
     const def = DEFAULT_CODEX_DATA.timelineSection.entries[idx];
+    const candidateImage = e.image || e.thumbnailImage || '';
+    const resolvedImage = !isUnusableStoredImage(candidateImage)
+      ? candidateImage
+      : (def?.image ?? '');
     return {
       id: e.id ?? def?.id ?? `tl-${idx + 1}`,
       recordLabel: e.recordLabel ?? def?.recordLabel ?? '',
       subtitle: e.subtitle ?? def?.subtitle ?? '',
       description: e.description ?? def?.description ?? '',
-      image: e.image ?? e.thumbnailImage ?? def?.image ?? '',
+      image: resolvedImage,
       defaultIllustrationKey:
         e.defaultIllustrationKey ?? def?.defaultIllustrationKey ?? 'seed',
     };
@@ -313,6 +322,46 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
       ? DEFAULT_CODEX_DATA.meta.coverTone
       : (rawCoverTone as CodexBookData['meta']['coverTone']);
 
+  const rawCoverThumb = partial.cover?.thumbnailImage;
+  const resolvedCoverThumb = !isUnusableStoredImage(rawCoverThumb)
+    ? (rawCoverThumb as string)
+    : DEFAULT_CODEX_DATA.cover.thumbnailImage;
+
+  const rawStillItems = partial.stillCutsSection?.items ?? DEFAULT_CODEX_DATA.stillCutsSection.items;
+  const normalizedStills = rawStillItems.map((still, idx) => {
+    const def = DEFAULT_CODEX_DATA.stillCutsSection.items[idx];
+    const resolvedImage = !isUnusableStoredImage(still.image)
+      ? still.image
+      : (def?.image ?? '');
+    return {
+      ...def,
+      ...still,
+      image: resolvedImage,
+    };
+  });
+
+  const rawVideoUrl = partial.meta?.externalVideoUrl?.trim();
+  const resolvedVideoUrl =
+    rawVideoUrl && rawVideoUrl !== 'https://vimeo.com/'
+      ? rawVideoUrl
+      : DEFAULT_CODEX_DATA.meta.externalVideoUrl;
+
+  const rawBottomMark = partial.cover?.bottomMark?.trim();
+  const resolvedBottomMark =
+    rawBottomMark && rawBottomMark !== '2026'
+      ? rawBottomMark
+      : DEFAULT_CODEX_DATA.cover.bottomMark;
+
+  const rawClosingLine = partial.stillCutsSection?.closingLine?.trim();
+  const STALE_CLOSING_LINES = new Set([
+    '그리고 이야기는 아직 끝나지 않았습니다.',
+    '그리고 아직 이야기는 끝나지 않았습니다.',
+  ]);
+  const resolvedClosingLine =
+    rawClosingLine && !STALE_CLOSING_LINES.has(rawClosingLine)
+      ? rawClosingLine
+      : DEFAULT_CODEX_DATA.stillCutsSection.closingLine;
+
   return {
     ...DEFAULT_CODEX_DATA,
     ...partial,
@@ -320,9 +369,15 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
     meta: {
       ...DEFAULT_CODEX_DATA.meta,
       ...(partial.meta ?? {}),
+      externalVideoUrl: resolvedVideoUrl,
       coverTone: normalizedCoverTone,
     },
-    cover: { ...DEFAULT_CODEX_DATA.cover, ...(partial.cover ?? {}) },
+    cover: {
+      ...DEFAULT_CODEX_DATA.cover,
+      ...(partial.cover ?? {}),
+      thumbnailImage: resolvedCoverThumb,
+      bottomMark: resolvedBottomMark,
+    },
     innerTitle: {
       ...DEFAULT_CODEX_DATA.innerTitle,
       ...(partial.innerTitle ?? {}),
@@ -358,9 +413,13 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
             roleLabel?: string;
             englishSubtitle?: string;
           };
+          const resolvedPortrait = !isUnusableStoredImage(c.portraitImage)
+            ? c.portraitImage
+            : (def?.portraitImage ?? '');
           return {
             ...def,
             ...c,
+            portraitImage: resolvedPortrait,
             roleLabel: legacyChar.roleLabel ?? def?.roleLabel ?? '',
           };
         }
@@ -374,7 +433,8 @@ function mergeWithDefault(partial: Partial<CodexBookData>): CodexBookData {
     stillCutsSection: {
       ...DEFAULT_CODEX_DATA.stillCutsSection,
       ...(partial.stillCutsSection ?? {}),
-      items: partial.stillCutsSection?.items ?? DEFAULT_CODEX_DATA.stillCutsSection.items,
+      items: normalizedStills,
+      closingLine: resolvedClosingLine,
     },
   };
 }

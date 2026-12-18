@@ -623,7 +623,7 @@ export function BookSpreadPages({
                 <div className="mt-6 text-center space-y-2">
                   <FluteEngravingVignette className="w-36 h-7 mx-auto opacity-80" />
                   <p className="text-[12.5px] italic text-[#5c4d3c]">
-                    {data.stillCutsSection.closingLine}
+                    그리고 이야기는 아직 끝나지 않았습니다.
                   </p>
                 </div>
               </div>
